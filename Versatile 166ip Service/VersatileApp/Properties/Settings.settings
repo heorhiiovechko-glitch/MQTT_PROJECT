@@ -1,0 +1,72 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="VersatileApp.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="DatabaseName" Type="System.String" Scope="User">
+      <Value Profile="(Default)">$MysqlDbName$</Value>
+    </Setting>
+    <Setting Name="DB_UN" Type="System.String" Scope="User">
+      <Value Profile="(Default)">$UN$</Value>
+    </Setting>
+    <Setting Name="DB_PWD" Type="System.String" Scope="User">
+      <Value Profile="(Default)">$PWD$</Value>
+    </Setting>
+    <Setting Name="smsservername" Type="System.String" Scope="User">
+      <Value Profile="(Default)">nettyfish</Value>
+    </Setting>
+    <Setting Name="smshttplink" Type="System.String" Scope="User">
+      <Value Profile="(Default)">https://sms.nettyfish.com/vendorsms/pushsms.aspx?</Value>
+    </Setting>
+    <Setting Name="smsapikey" Type="System.String" Scope="User">
+      <Value Profile="(Default)">apikey=3e069060-d35e-4366-9360-33181d78f7cd</Value>
+    </Setting>
+    <Setting Name="smsclientid" Type="System.String" Scope="User">
+      <Value Profile="(Default)">&amp;clientId=4efd4bb7-7195-4cf7-ac0e-7fb6a2608193</Value>
+    </Setting>
+    <Setting Name="smsmsg" Type="System.String" Scope="User">
+      <Value Profile="(Default)">&amp;msg=</Value>
+    </Setting>
+    <Setting Name="smssid" Type="System.String" Scope="User">
+      <Value Profile="(Default)">&amp;sid=VSCADA</Value>
+    </Setting>
+    <Setting Name="smspass" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="smsfkey" Type="System.String" Scope="User">
+      <Value Profile="(Default)">&amp;fl=0&amp;gwid=2</Value>
+    </Setting>
+    <Setting Name="smsmsgkey" Type="System.String" Scope="User">
+      <Value Profile="(Default)">&amp;msg=</Value>
+    </Setting>
+    <Setting Name="smsmobilekey" Type="System.String" Scope="User">
+      <Value Profile="(Default)">&amp;msisdn=</Value>
+    </Setting>
+    <Setting Name="instialSetup" Type="System.String" Scope="User">
+      <Value Profile="(Default)">$0$</Value>
+    </Setting>
+    <Setting Name="sqlserver" Type="System.String" Scope="User">
+      <Value Profile="(Default)">aCvlaZXi0YXelbMpRNdUkJU+6k6D3rL8gOatfgFuL2c=</Value>
+    </Setting>
+    <Setting Name="sqluser" Type="System.String" Scope="User">
+      <Value Profile="(Default)">y8POJNB0p8+rT7mzwJRBFg==</Value>
+    </Setting>
+    <Setting Name="sqlpass" Type="System.String" Scope="User">
+      <Value Profile="(Default)">RLo0btK75uzHXo+b8ouNC8Y+w+pgIkAmboykloVcSfs=</Value>
+    </Setting>
+    <Setting Name="sqldb" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Zz642xUPUSREwiLxAQQT3ksiRY/9JjXVhg4GhObg/88=</Value>
+    </Setting>
+    <Setting Name="PortNum" Type="System.String" Scope="User">
+      <Value Profile="(Default)">AxeDHejSRFH3sMjsqMkzeQ==</Value>
+    </Setting>
+    <Setting Name="sqlport" Type="System.String" Scope="User">
+      <Value Profile="(Default)">rScrKECkPBKlxWQXizZoJg==</Value>
+    </Setting>
+    <Setting Name="IpAddress" Type="System.String" Scope="User">
+      <Value Profile="(Default)">CHlCsEM+oCVTBAzECosogR60JxtnwDDgcHS8LbhCgvM=</Value>
+    </Setting>
+    <Setting Name="macid" Type="System.String" Scope="User">
+      <Value Profile="(Default)">E91v03OcT//ayOgb5cMLhJqxU9+KG6V3MrL5yXxsZ/0=</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

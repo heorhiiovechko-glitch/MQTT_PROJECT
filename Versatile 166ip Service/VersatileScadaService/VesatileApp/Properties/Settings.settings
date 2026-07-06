@@ -1,0 +1,12 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="VesatileApp.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="IpAddress" Type="System.String" Scope="User">
+      <Value Profile="(Default)">$IPADDRESS$</Value>
+    </Setting>
+    <Setting Name="PortNum" Type="System.String" Scope="User">
+      <Value Profile="(Default)">$PORT$</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

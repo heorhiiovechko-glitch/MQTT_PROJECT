@@ -1,0 +1,41 @@
+﻿# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.pfx
+
+# Build outputs
+dist/
+build/
+Output/
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.vshost.*
+
+# IDE and editor
+.vs/
+*.suo
+*.user
+*.vsidx
+.idea/
+
+# OS files
+desktop.ini
+Thumbs.db
+.DS_Store
+
+# Logs and temp
+*.log
+logs/
+tmp/
+temp/
+
+# Local database files
+*.db
+*.sqlite

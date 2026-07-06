@@ -1,0 +1,63 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="VersatileGPRSScada.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="IpAddress" Type="System.String" Scope="User">
+      <Value Profile="(Default)">166.62.35.48</Value>
+    </Setting>
+    <Setting Name="PortNum" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">5000</Value>
+    </Setting>
+    <Setting Name="instialSetup" Type="System.String" Scope="User">
+      <Value Profile="(Default)">$1$</Value>
+    </Setting>
+    <Setting Name="DatabaseName" Type="System.String" Scope="User">
+      <Value Profile="(Default)">$MysqlDbName$</Value>
+    </Setting>
+    <Setting Name="DB_UN" Type="System.String" Scope="User">
+      <Value Profile="(Default)">$UN$</Value>
+    </Setting>
+    <Setting Name="DB_PWD" Type="System.String" Scope="User">
+      <Value Profile="(Default)">$PWD$</Value>
+    </Setting>
+    <Setting Name="smsservername" Type="System.String" Scope="User">
+      <Value Profile="(Default)">datagen</Value>
+    </Setting>
+    <Setting Name="smshttplink" Type="System.String" Scope="User">
+      <Value Profile="(Default)">http://api2.authkey.io/request.php?</Value>
+    </Setting>
+    <Setting Name="smsapikey" Type="System.String" Scope="User">
+      <Value Profile="(Default)">apikey=1f2d14a4cbc4b9ed</Value>
+    </Setting>
+    <Setting Name="smsclientid" Type="System.String" Scope="User">
+      <Value Profile="(Default)">&amp;clientId=1701161735307028283</Value>
+    </Setting>
+    <Setting Name="smsmsg" Type="System.String" Scope="User">
+      <Value Profile="(Default)">&amp;msg=</Value>
+    </Setting>
+    <Setting Name="smssid" Type="System.String" Scope="User">
+      <Value Profile="(Default)">&amp;sid=VERTIL</Value>
+    </Setting>
+    <Setting Name="smspass" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="smsfkey" Type="System.String" Scope="User">
+      <Value Profile="(Default)">&amp;fl=0&amp;gwid=2</Value>
+    </Setting>
+    <Setting Name="sqluser" Type="System.String" Scope="User">
+      <Value Profile="(Default)">vscada</Value>
+    </Setting>
+    <Setting Name="sqlpass" Type="System.String" Scope="User">
+      <Value Profile="(Default)">vscada600038</Value>
+    </Setting>
+    <Setting Name="sqldb" Type="System.String" Scope="User">
+      <Value Profile="(Default)">va_master</Value>
+    </Setting>
+    <Setting Name="sqlport" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">3306</Value>
+    </Setting>
+    <Setting Name="sqlserver" Type="System.String" Scope="User">
+      <Value Profile="(Default)">localhost</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

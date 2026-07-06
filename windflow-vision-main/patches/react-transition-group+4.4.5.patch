@@ -1,0 +1,7 @@
+diff --git a/node_modules/react-transition-group/TransitionGroupContext.js b/node_modules/react-transition-group/TransitionGroupContext.js
+new file mode 100644
+index 0000000..8e08e1a
+--- /dev/null
++++ b/node_modules/react-transition-group/TransitionGroupContext.js
+@@ -0,0 +1 @@
++export { default } from './esm/TransitionGroupContext.js';

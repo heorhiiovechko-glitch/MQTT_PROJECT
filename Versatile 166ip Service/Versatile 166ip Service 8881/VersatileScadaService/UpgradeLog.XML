@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type='text/xsl' href='_UpgradeReport_Files/UpgradeReport.xslt'?><UpgradeLog>
+<Properties><Property Name="Solution" Value="TCPService">
+</Property><Property Name="Solution File" Value="C:\Users\vinkatmani\Downloads\TCPServer\TCPService\TCPService.sln">
+</Property><Property Name="Date" Value="Thursday, September 18, 2014">
+</Property><Property Name="Time" Value="12:49 PM">
+</Property></Properties><Event ErrorLevel="0" Project="" Source="TCPService.sln" Description="File successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\TCPService.sln">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="TCPService.csproj" Description="Project file successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\TCPService.csproj">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="TCPService.csproj.user" Description="Project user file successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\TCPService.csproj.user">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="AssemblyInfo.cs" Description="File successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\AssemblyInfo.cs">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="TCPInstaller.cs" Description="File successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\TCPInstaller.cs">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="TCPServer.cs" Description="File successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\TCPServer.cs">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="TCPService.cs" Description="File successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\TCPService.cs">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="TCPSocketListener.cs" Description="File successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\TCPSocketListener.cs">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="TCPInstaller.resx" Description="File successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\TCPInstaller.resx">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="TCPService.resx" Description="File successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\TCPService.resx">
+</Event><Event ErrorLevel="1" Project="TCPService" Source="TCPService.csproj" Description="Your project is targeting .NET Framework 2.0 or 3.0. If your project uses assemblies requiring a newer .NET Framework, your project will fail to build. You can change the .NET Framework version by clicking Properties on the project menu and then selecting a new version in the '.NET Framework' dropdown box. (In Visual Basic, this is located on the Compile tab by clicking the 'Advanced Compiler Options...' button.)">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="TCPService.csproj" Description="Project converted successfully">
+</Event><Event ErrorLevel="3" Project="TCPService" Source="TCPService.csproj" Description="Converted">
+</Event><Event ErrorLevel="0" Project="TCPServiceSetup.vdproj" Source="..\TCPServiceSetup\TCPServiceSetup.vdproj" Description="Project file successfully backed up as C:\Users\vinkatmani\Downloads\TCPServer\TCPService\Backup\TCPServiceSetup.vdproj">
+</Event><Event ErrorLevel="0" Project="" Source="TCPService.sln" Description="Solution converted successfully">
+</Event><Event ErrorLevel="3" Project="" Source="TCPService.sln" Description="Converted">
+</Event><Event ErrorLevel="0" Project="TCPService" Source="TCPService.csproj" Description="Scan complete: Upgrade not required for project files.">
+</Event><Event ErrorLevel="0" Project="TCPServiceSetup.vdproj" Source="..\TCPServiceSetup\TCPServiceSetup.vdproj" Description="Project converted successfully">
+</Event><Event ErrorLevel="3" Project="TCPServiceSetup.vdproj" Source="..\TCPServiceSetup\TCPServiceSetup.vdproj" Description="Converted">
+</Event></UpgradeLog>
