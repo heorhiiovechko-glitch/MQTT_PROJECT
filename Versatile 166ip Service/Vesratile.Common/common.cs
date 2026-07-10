@@ -182,6 +182,23 @@ namespace Versatile.Common
 
             return "";
         }*/
+        public static string ReadConfigValue(string name)
+        {
+            string value = ReadUserSettingDefault(name).ToString();
+            if (string.IsNullOrEmpty(value) || value == "$IPADDRESS$")
+                return value;
+            try
+            {
+                string decrypted = Decrypt(value);
+                if (!string.IsNullOrEmpty(decrypted))
+                    return decrypted;
+            }
+            catch
+            {
+            }
+            return value;
+        }
+
         public static object ReadUserSettingDefault(string Name)
         {
             var configLocation = new ExeConfigurationFileMap();

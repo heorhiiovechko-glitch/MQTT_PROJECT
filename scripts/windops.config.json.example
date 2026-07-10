@@ -1,0 +1,55 @@
+{
+  "server": {
+    "ip": "103.38.50.83"
+  },
+  "ports": {
+    "tcp8888": 8888,
+    "tcp8881": 8881,
+    "mqttTls": 8883,
+    "mqttPlain": 1883,
+    "api": 3001,
+    "dashboard": 4173,
+    "mysql": 3306
+  },
+  "paths": {
+    "repoRoot": "D:\\MQTT",
+    "chennaiScadaDir": "C:\\Program Files\\ChennaiSCADA",
+    "versatileAppConfig": "",
+    "emqxBin": "C:\\WindOps\\tools\\emqx\\bin",
+    "legacyDeviceLogDir": "C:\\inetpub\\wwwroot\\versatile_log\\EventLog"
+  },
+  "logs": {
+    "windopsBackend": "D:\\MQTT\\backend\\logs",
+    "windopsUnregistered": "D:\\MQTT\\backend\\logs\\unregistered_devices.log",
+    "windopsDatabase": "D:\\MQTT\\backend\\data\\windops.db",
+    "emqx": "C:\\WindOps\\tools\\emqx\\log",
+    "chennaiScada8888": "C:\\ProgramData\\ChennaiSCADA\\Logs\\8888",
+    "chennaiScada8881": "C:\\ProgramData\\ChennaiSCADA\\Logs\\8881",
+    "chennaiScadaWatchdog": "C:\\ProgramData\\ChennaiSCADA\\Logs\\Watchdog"
+  },
+  "mysql": {
+    "host": "localhost",
+    "port": 3306,
+    "database": "va_master",
+    "user": "chennai_scada_app",
+    "password": "CHANGE_ME",
+    "versatileDbUser": "",
+    "versatileDbPassword": ""
+  },
+  "sms": {
+    "enabled": true,
+    "provider": "nettyfish",
+    "apiUrl": "https://sms.nettyfish.com/vendorsms/pushsms.aspx?",
+    "apiKey": "apikey=YOUR_KEY",
+    "clientId": "&clientId=YOUR_CLIENT",
+    "senderId": "VSCADA",
+    "password": "",
+    "extra": "&fl=0&gwid=2"
+  },
+  "twoWay": {
+    "mode": "both",
+    "notes": "TCP via ChennaiSCADA_8888 device_status; MQTT topic windops/devices/{imei}/command"
+  },
+  "commandMode": "both",
+  "smsAlertMobiles": ""
+}

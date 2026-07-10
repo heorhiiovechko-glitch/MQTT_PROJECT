@@ -5,6 +5,12 @@ import { config } from "./config.js";
 import { query, activeFilter } from "./db.js";
 import { extractMetrics, deviceIdFromTopic } from "./telemetry-extract.js";
 import { alarmSeverity, mapRawStatus } from "./status-mapper.js";
+import { notifyCriticalAlarm } from "./sms-alerts.js";
+import {
+  alarmStatusFromPayload,
+  normalizeMqttPayload,
+  type NormalizedMqttPayload,
+} from "./payload-normalize.js";
 
 type TurbineRow = {
   id: number;
@@ -85,24 +91,25 @@ function scheduleFlush() {
   }, config.telemetryFlushMs);
 }
 
-async function handleTelemetry(imei: string, payload: Record<string, unknown>) {
+async function handleTelemetry(imei: string, normalized: NormalizedMqttPayload) {
   const turbine = await getTurbine(imei);
   if (!turbine) {
-    logUnregistered(imei, "telemetry", payload);
+    logUnregistered(imei, "telemetry", normalized.raw);
     return;
   }
 
-  const modelType = Number(payload.model_type ?? turbine.model_type);
+  const { flat, raw, eventTime } = normalized;
+  const modelType = Number(flat.model_type ?? turbine.model_type);
   buffer.push({
-    time: new Date(),
+    time: eventTime,
     imei,
     modelType,
     messageType: "telemetry",
-    payload,
+    payload: raw,
   });
   scheduleFlush();
 
-  const metrics = extractMetrics(payload);
+  const metrics = extractMetrics(flat);
   const status = mapRawStatus(metrics.rawStatus);
 
   await query(
@@ -128,23 +135,24 @@ async function handleTelemetry(imei: string, payload: Record<string, unknown>) {
   );
 }
 
-async function handleAlarm(imei: string, payload: Record<string, unknown>) {
+async function handleAlarm(imei: string, normalized: NormalizedMqttPayload) {
   const turbine = await getTurbine(imei);
   if (!turbine) {
-    logUnregistered(imei, "alarm", payload);
+    logUnregistered(imei, "alarm", normalized.raw);
     return;
   }
 
-  const rawStatus = String(payload.status ?? "Alarm");
+  const { flat, raw, eventTime } = normalized;
+  const rawStatus = alarmStatusFromPayload(flat);
   const severity = alarmSeverity(rawStatus);
   const dashboardStatus = mapRawStatus(rawStatus);
 
   buffer.push({
-    time: new Date(),
+    time: eventTime,
     imei,
-    modelType: Number(payload.model_type ?? turbine.model_type),
+    modelType: Number(flat.model_type ?? turbine.model_type),
     messageType: "alarm",
-    payload,
+    payload: raw,
   });
   scheduleFlush();
 
@@ -170,6 +178,10 @@ async function handleAlarm(imei: string, payload: Record<string, unknown>) {
       rawStatus,
     ],
   );
+
+  if (severity === "critical" && config.smsEnabled) {
+    void notifyCriticalAlarm(imei, rawStatus, config.smsAlertMobiles);
+  }
 }
 
 function parsePayload(raw: Buffer): Record<string, unknown> | null {
@@ -196,10 +208,13 @@ export async function startIngestion(): Promise<MqttClient> {
 
   client.on("connect", () => {
     console.log("[ingestion] connected to MQTT broker");
-    client.subscribe([config.mqttTopicTelemetry, config.mqttTopicAlarm], (err) => {
-      if (err) console.error("[ingestion] subscribe failed", err);
-      else console.log("[ingestion] subscribed to telemetry + alarm topics");
-    });
+    client.subscribe(
+      [config.mqttTopicTelemetry, config.mqttTopicAlarm, config.mqttTopicEvent],
+      (err) => {
+        if (err) console.error("[ingestion] subscribe failed", err);
+        else console.log("[ingestion] subscribed to telemetry, alarm, and events topics");
+      },
+    );
   });
 
   client.on("message", async (topic, raw) => {
@@ -207,16 +222,17 @@ export async function startIngestion(): Promise<MqttClient> {
       const imei = deviceIdFromTopic(topic);
       if (!imei) return;
 
-      const payload = parsePayload(raw);
-      if (!payload) {
+      const parsed = parsePayload(raw);
+      if (!parsed) {
         console.warn("[ingestion] invalid JSON from", topic);
         return;
       }
 
-      if (topic.endsWith("/alarm")) {
-        await handleAlarm(imei, payload);
+      const normalized = normalizeMqttPayload(parsed, topic);
+      if (normalized.kind === "alarm") {
+        await handleAlarm(imei, normalized);
       } else {
-        await handleTelemetry(imei, payload);
+        await handleTelemetry(imei, normalized);
       }
     } catch (err) {
       console.error("[ingestion] message handler error", err);

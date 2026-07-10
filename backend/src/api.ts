@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 import { config } from "./config.js";
 import { query, activeFilter, isMysql, isSqlite } from "./db.js";
 import { reloadTurbineRegistry } from "./ingestion.js";
+import { dispatchTurbineCommand, isValidCommand } from "./commands.js";
 
 export async function startApi() {
   const app = Fastify({ logger: true });
@@ -51,6 +52,36 @@ export async function startApi() {
     );
     return rows;
   });
+
+  app.get("/api/command-log", async () => {
+    const { rows } = await query(
+      `SELECT id, imei, command, channel, requested_by, result, created_at
+       FROM command_log
+       ORDER BY created_at DESC
+       LIMIT 50`,
+    );
+    return rows;
+  });
+
+  app.post<{ Params: { imei: string }; Body: { command?: string; requestedBy?: string } }>(
+    "/api/turbines/:imei/command",
+    async (req, reply) => {
+      const imei = req.params.imei?.trim();
+      const command = (req.body?.command ?? "").toLowerCase();
+      if (!imei) return reply.code(400).send({ error: "imei required" });
+      if (!isValidCommand(command)) {
+        return reply.code(400).send({ error: "command must be start|stop|reset|pause" });
+      }
+
+      try {
+        const result = await dispatchTurbineCommand(imei, command, req.body?.requestedBy);
+        return result;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return reply.code(502).send({ error: message });
+      }
+    },
+  );
 
   app.post<{ Body: { customerName: string; imei: string; name: string; modelType: number; lat: number; lng: number; idNumber?: string } }>(
     "/api/admin/turbines",

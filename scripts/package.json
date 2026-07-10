@@ -1,0 +1,11 @@
+{
+  "name": "mqtt-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "export:v-scada": "node export-v-scada-brochure.mjs"
+  },
+  "devDependencies": {
+    "puppeteer": "^24.8.0"
+  }
+}

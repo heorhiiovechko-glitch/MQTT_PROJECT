@@ -30,6 +30,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { WindFarmMap } from "@/components/WindFarmMap";
 import { LiveCameraFeed } from "@/components/LiveCameraFeed";
 import { OperationalHistory } from "@/components/OperationalHistory";
+import { TurbineCommandPanel } from "@/components/TurbineCommandPanel";
 import { useChartHeight } from "@/lib/useChartHeight";
 import { alarmChipColor, turbineChipColor } from "@/lib/status";
 import {
@@ -231,6 +232,13 @@ function TurbineDetailPage() {
                 </Typography>
               </Stack>
               <LinearProgress variant="determinate" value={capacityPct} />
+
+              {turbine.imei && (
+                <>
+                  <Divider sx={{ my: 2 }} />
+                  <TurbineCommandPanel imei={turbine.imei} turbineName={turbine.name} />
+                </>
+              )}
             </CardContent>
           </Card>
         </Grid>

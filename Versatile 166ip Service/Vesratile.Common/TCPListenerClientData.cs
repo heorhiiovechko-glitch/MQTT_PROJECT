@@ -128,7 +128,8 @@ namespace Versatile.Common
                                         }
                                         else if (IP_Address != Remote_IpAddress)
                                         {
-                                            queryVal = "IP_Address = " + "'" + Remote_IpAddress + "', Date_Stamp_Data = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'";
+                                            string now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                                            queryVal = "IP_Address = " + "'" + Remote_IpAddress + "', Date_Stamp_IP = '" + now + "', Date_Stamp_Data = '" + now + "'";
 
                                             Query = "Update ip_table set " + queryVal + " where IMEI =" + "'" + IMEI + "'";
                                             if (new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String) == false)
@@ -137,12 +138,18 @@ namespace Versatile.Common
                                         }
                                         else
                                         {
-                                            queryVal = "IP_Address = " + "'" + Remote_IpAddress + "', Date_Stamp_Data = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'";
+                                            string now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                                            queryVal = "IP_Address = " + "'" + Remote_IpAddress + "', Date_Stamp_IP = '" + now + "', Date_Stamp_Data = '" + now + "'";
                                             Query = "Update ip_table set " + queryVal + " where IMEI =" + "'" + IMEI + "'";
                                             if (new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String) == false)
                                                ActionLog.Log(Remote_IpAddress.ToString(), EventLog_db.LoadInDatabase, Query, "ER", IMEI + "_" + DateTime.Now.ToString("ddMMyyyy"));
 
                                         }
+                                        Query = "Update device_register set date_f=curdate(), time_f=curtime(), date_s=curdate(), time_s=curtime() where IMEI='" + IMEI + "'";
+                                        new MySqlDatabase().MySql_insertData(Query, common.MySql_MasterDB_Connection_String);
+                                        string devStatus = dr["status"].ToString().Trim().Replace("'", "''");
+                                        Query = "insert into current_status(IMEI, date_f, time_f, date_s, time_s, date, time, status, type) VALUES ('" + IMEI + "',curdate(),curtime(),curdate(),curtime(),curdate(),curtime(),'" + devStatus + "','11')";
+                                        new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
                                     }
                                 }
                                 catch (Exception er)

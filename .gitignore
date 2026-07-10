@@ -5,6 +5,7 @@ node_modules/
 .env
 .env.local
 .env.*.local
+scripts/windops.config.json
 *.pfx
 
 # Build outputs

@@ -1,0 +1,42 @@
+﻿
+Running a transacted installation.
+
+Beginning the Install phase of the installation.
+See the contents of the log file for the C:\Program Files\ChennaiSCADA\ChennaiSCADA_8888.exe assembly's progress.
+The file is located at C:\Program Files\ChennaiSCADA\ChennaiSCADA_8888.InstallLog.
+
+The Install phase completed successfully, and the Commit phase is beginning.
+See the contents of the log file for the C:\Program Files\ChennaiSCADA\ChennaiSCADA_8888.exe assembly's progress.
+The file is located at C:\Program Files\ChennaiSCADA\ChennaiSCADA_8888.InstallLog.
+
+The Commit phase completed successfully.
+
+The transacted install has completed.
+
+Running a transacted installation.
+
+Beginning the Install phase of the installation.
+See the contents of the log file for the C:\Program Files\ChennaiSCADA\ChennaiSCADA_8881.exe assembly's progress.
+The file is located at C:\Program Files\ChennaiSCADA\ChennaiSCADA_8881.InstallLog.
+
+The Install phase completed successfully, and the Commit phase is beginning.
+See the contents of the log file for the C:\Program Files\ChennaiSCADA\ChennaiSCADA_8881.exe assembly's progress.
+The file is located at C:\Program Files\ChennaiSCADA\ChennaiSCADA_8881.InstallLog.
+
+The Commit phase completed successfully.
+
+The transacted install has completed.
+
+Running a transacted installation.
+
+Beginning the Install phase of the installation.
+See the contents of the log file for the C:\Program Files\ChennaiSCADA\ChennaiSCADA_Watchdog.exe assembly's progress.
+The file is located at C:\Program Files\ChennaiSCADA\ChennaiSCADA_Watchdog.InstallLog.
+
+The Install phase completed successfully, and the Commit phase is beginning.
+See the contents of the log file for the C:\Program Files\ChennaiSCADA\ChennaiSCADA_Watchdog.exe assembly's progress.
+The file is located at C:\Program Files\ChennaiSCADA\ChennaiSCADA_Watchdog.InstallLog.
+
+The Commit phase completed successfully.
+
+The transacted install has completed.

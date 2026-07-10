@@ -13,8 +13,22 @@ export const config = {
   mqttPassword: process.env.MQTT_PASSWORD ?? "",
   mqttTopicTelemetry: required("MQTT_TOPIC_TELEMETRY", "windops/devices/+/telemetry"),
   mqttTopicAlarm: required("MQTT_TOPIC_ALARM", "windops/devices/+/alarm"),
+  mqttTopicEvent: required("MQTT_TOPIC_EVENT", "windops/devices/+/events"),
+  mqttTopicCommand: required("MQTT_TOPIC_COMMAND", "windops/devices/{imei}/command"),
   apiHost: required("API_HOST", "0.0.0.0"),
   apiPort: Number(process.env.API_PORT ?? 3001),
   unregisteredLogPath: required("UNREGISTERED_LOG_PATH", "./logs/unregistered_devices.log"),
   telemetryFlushMs: Number(process.env.TELEMETRY_FLUSH_MS ?? 1000),
+  sqlRootUrl: process.env.SQL_ROOT_URL ?? "",
+  scadaCustomerDb: process.env.SCADA_CUSTOMER_DB ?? "va_sangeeth",
+  commandMode: (process.env.COMMAND_MODE ?? "both") as "tcp" | "mqtt" | "both",
+  smsEnabled: process.env.SMS_ENABLED === "true",
+  smsApiUrl: process.env.SMS_API_URL ?? "",
+  smsApiKey: process.env.SMS_API_KEY ?? "",
+  smsClientId: process.env.SMS_CLIENT_ID ?? "",
+  smsSenderId: process.env.SMS_SENDER_ID ?? "VSCADA",
+  smsAlertMobiles: (process.env.SMS_ALERT_MOBILES ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean),
 };

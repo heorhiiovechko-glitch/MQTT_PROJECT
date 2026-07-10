@@ -10,11 +10,14 @@ if (filePath !== ":memory:") {
   fs.mkdirSync(path.dirname(path.resolve(filePath)), { recursive: true });
 }
 
-const sql = fs.readFileSync(path.resolve("migrations/001_init_sqlite.sql"), "utf8");
+const sql1 = fs.readFileSync(path.resolve("migrations/001_init_sqlite.sql"), "utf8");
+const sql2 = fs.readFileSync(path.resolve("migrations/002_command_log_sqlite.sql"), "utf8");
 const client = createClient({ url });
-const statements = sql.split(/;\s*\n/).map((s) => s.trim()).filter(Boolean);
-for (const statement of statements) {
-  await client.execute(statement);
+for (const sql of [sql1, sql2]) {
+  const statements = sql.split(/;\s*\n/).map((s) => s.trim()).filter(Boolean);
+  for (const statement of statements) {
+    await client.execute(statement);
+  }
 }
 client.close();
 console.log("SQLite migration applied:", url);

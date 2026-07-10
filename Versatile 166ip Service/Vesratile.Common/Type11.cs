@@ -243,13 +243,13 @@ namespace Versatile.Common
                         }
                         catch { };
 
-                        CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "', windspeed='" + DeviceData[8].Trim().ToString() + "',power='" + DeviceData[13].Trim().ToString() + "', Gen1_Max='" + DeviceData[52].Trim().ToString() + "', Gen1_Hours_Max='" + (maxhor-minhor) + "' where UID='" + UID.Trim().ToString() + "'";
+                        CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "', windspeed='" + DeviceData[8].Trim().ToString() + "',power='" + DeviceData[13].Trim().ToString() + "', Gen1_Max='" + DeviceData[52].Trim().ToString() + "', Gen1_Hours_Max='" + (maxhor-minhor) + "' where UID='" + UID.Trim().ToString() + "'";
                         //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[9].Trim().ToString())) != 0))
                         if ((PreStatus == null) || (PreStatus == "") || (DeviceData[14].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                         {
                             //string StatusField = "IMEI, date_f, time_f, date_s, time_s,date,time, status,type";
                             //    ActionLog_db.Log(Remote_IpAddress, EventLog_db.LoadInDatabase, IMEI + DeviceData[30].Trim().ToString() + "+", "ER", "STATUS");
-                            StatusQueryValue = StatusQueryValue + DeviceData[1].Trim().ToString() + "','" + DeviceData[2].Trim().ToString() + "','" + DeviceData[3].Trim().ToString() + "',curdate(),curtime(),'" + DeviceData[11].Trim().ToString() + "','" + DeviceData[12].Trim().ToString() + "','" + Left(DeviceData[14].ToString()) + "','11'";
+                            StatusQueryValue = StatusQueryValue + DeviceData[1].Trim().ToString() + "',curdate(),'" + DeviceData[3].Trim().ToString() + "',curdate(),curtime(),curdate(),curtime(),'" + Left(DeviceData[14].ToString()) + "','11'";
                             StatusQuery = "insert into current_status(" + StatusField + ") VALUES (" + StatusQueryValue + ")";
                             Cstatus = Left(DeviceData[14].ToString());
                             IsChangedStatus = true;
@@ -298,11 +298,11 @@ namespace Versatile.Common
                                 CurrentQuery = "insert into current_data(" + E_CurrentField + ") VALUES (" + CurrentValue + ")";
                             }
                             else*/
-                            CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
+                            CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
                             //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[6].Trim().ToString())) != 0))
                             if ((PreStatus == null) || (PreStatus == "") || (DeviceData[6].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                             {
-                                StatusQueryValue = StatusQueryValue + DeviceData[1].Trim().ToString() + "','" + DeviceData[2].Trim().ToString() + "','" + DeviceData[3].Trim().ToString() + "',curdate(),curtime(),'" + Left(DeviceData[6].ToString()) + "','11'";
+                                StatusQueryValue = StatusQueryValue + DeviceData[1].Trim().ToString() + "',curdate(),'" + DeviceData[3].Trim().ToString() + "',curdate(),curtime(),curdate(),curtime(),'" + Left(DeviceData[6].ToString()) + "','11'";
                                 StatusQuery = "insert into current_status(" + E_StatusField + ") VALUES (" + StatusQueryValue + ")";
                                 Cstatus = Left(DeviceData[14].ToString());
                                 IsChangedStatus = true;
@@ -337,11 +337,11 @@ namespace Versatile.Common
                                 CurrentQuery = "insert into current_data(" + E_CurrentField + ") VALUES (" + CurrentValue + ")";
                             }
                             else*/
-                            CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
+                            CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
                             //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[6].Trim().ToString())) != 0))
                             if ((PreStatus == null) || (PreStatus == "") || (DeviceData[6].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                             {
-                                StatusQueryValue = StatusQueryValue + DeviceData[1].Trim().ToString() + "','" + DeviceData[2].Trim().ToString() + "','" + DeviceData[3].Trim().ToString() + "',curdate(),curtime(),'" + Left(DeviceData[6].ToString()) + "','11'";
+                                StatusQueryValue = StatusQueryValue + DeviceData[1].Trim().ToString() + "',curdate(),'" + DeviceData[3].Trim().ToString() + "',curdate(),curtime(),curdate(),curtime(),'" + Left(DeviceData[6].ToString()) + "','11'";
                                 StatusQuery = "insert into current_status(" + E_StatusField + ") VALUES (" + StatusQueryValue + ")";
                                 Cstatus = Left(DeviceData[14].ToString());
                                 IsChangedStatus = true;
@@ -374,11 +374,11 @@ namespace Versatile.Common
                                 CurrentQuery = "insert into current_data(" + E_CurrentField + ") VALUES (" + CurrentValue + ")";
                             }
                             else*/
-                            CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
+                            CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
                             //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[6].Trim().ToString())) != 0))
                             if ((PreStatus == null) || (PreStatus == "") || (DeviceData[6].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                             {
-                                StatusQueryValue = StatusQueryValue + DeviceData[1].Trim().ToString() + "','" + DeviceData[2].Trim().ToString() + "','" + DeviceData[3].Trim().ToString() + "',curdate(),curtime(),'" + Left(DeviceData[6].ToString()) + "','11'";
+                                StatusQueryValue = StatusQueryValue + DeviceData[1].Trim().ToString() + "',curdate(),'" + DeviceData[3].Trim().ToString() + "',curdate(),curtime(),curdate(),curtime(),'" + Left(DeviceData[6].ToString()) + "','11'";
                                 StatusQuery = "insert into current_status(" + E_StatusField + ") VALUES (" + StatusQueryValue + ")";
                                 Cstatus = Left(DeviceData[14].ToString());
                                 IsChangedStatus = true;
@@ -425,6 +425,11 @@ namespace Versatile.Common
 
                             }
                         }
+                    }
+                    if (StatusQuery == string.Empty && !string.IsNullOrEmpty(CurrentQuery))
+                    {
+                        string st = (PreStatus ?? string.Empty).Trim().Replace("'", "''");
+                        StatusQuery = "insert into current_status(IMEI, date_f, time_f, date_s, time_s, date, time, status, type) VALUES ('" + IMEI + "',curdate(),curtime(),curdate(),curtime(),curdate(),curtime(),'" + st + "','11')";
                     }
                     if (mysql.MySql_insertData(StatusQuery, MySql_CustomerDB_Connection_String) == false)
                     {
@@ -488,7 +493,8 @@ namespace Versatile.Common
                     }
                     else if (Newdatarival == true)
                     {
-                        queryVal = "Date_Stamp_Data = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'";
+                        string now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                        queryVal = "Date_Stamp_IP = '" + now + "', Date_Stamp_Data = '" + now + "'";
                         Query = "Update ip_table set " + queryVal + " where IMEI =" + "'" + IMEI + "'";
                         mysql.MySql_insertData(Query, MySql_CustomerDB_Connection_String);
                         //if (mysql.MySql_insertData(Query, MySql_CustomerDB_Connection_String) == false)
@@ -516,7 +522,8 @@ namespace Versatile.Common
                     }
                     else if (Newdatarival == true)
                     {
-                        queryVal = "Date_Stamp_Data = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'," + "Valid_Pkt = '" + IsValidPacket.ToString() + "'," + "Error_Pkt = '" + ErrorPacket + "'";
+                        string now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                        queryVal = "Date_Stamp_IP = '" + now + "', Date_Stamp_Data = '" + now + "'," + "Valid_Pkt = '" + IsValidPacket.ToString() + "'," + "Error_Pkt = '" + ErrorPacket + "'";
                         Query = "Update ip_table set " + queryVal + " where IMEI =" + "'" + IMEI + "'";
                         mysql.MySql_insertData(Query, MySql_CustomerDB_Connection_String);
                         //if (mysql.MySql_insertData(Query, MySql_CustomerDB_Connection_String) == false)

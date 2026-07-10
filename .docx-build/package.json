@@ -1,0 +1,13 @@
+{
+  "name": "docx-build",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Build client-facing Word documents from project markdown",
+  "scripts": {
+    "phase-d": "node build-phase-d.mjs"
+  },
+  "dependencies": {
+    "docx": "^9.0.0"
+  }
+}

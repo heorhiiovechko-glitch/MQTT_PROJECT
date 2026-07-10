@@ -32,6 +32,7 @@ export type Turbine = {
   lng: number;
   model: string;
   installed_at: string;
+  imei?: string | null;
 };
 
 export type Alarm = {

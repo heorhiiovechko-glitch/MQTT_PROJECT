@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=3840, initial-scale=1" />
+  <title>V-SCADA — Versatile Automation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #2d8f4e;
+      --green-light: #5cb85c;
+      --green-dark: #1e6b38;
+      --red: #c0392b;
+      --maroon: #7b241c;
+      --blue: #2980b9;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #2c3e50;
+      --muted: #7f8c8d;
+      --border: #dce3ea;
+      --chart-green: #27ae60;
+      --chart-yellow: #f1c40f;
+    }
+
+    html, body {
+      width: 3840px;
+      height: 2455px;
+      overflow: hidden;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      width: 3840px;
+      height: 2455px;
+      display: grid;
+      grid-template-columns: 1fr 920px;
+      grid-template-rows: 1fr 780px;
+      gap: 28px;
+      padding: 28px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    /* ── Map panel ── */
+    .map-panel {
+      grid-row: 1;
+      grid-column: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 36px 16px;
+      z-index: 2;
+    }
+
+    .map-title {
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .map-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .pill {
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 22px;
+      font-weight: 600;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+    }
+
+    .pill.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .btn-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-body {
+      flex: 1;
+      position: relative;
+      margin: 0 28px 28px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+    }
+
+    .map-body svg.landscape {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .legend {
+      position: absolute;
+      left: 24px;
+      bottom: 24px;
+      background: rgba(255,255,255,0.94);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 28px;
+      display: flex;
+      gap: 28px;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+
+    .zoom-controls {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .zoom-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: rgba(255,255,255,0.95);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      grid-row: 1 / 3;
+      grid-column: 2;
+      padding: 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 36px;
+    }
+
+    .brand {
+      font-size: 148px;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .features li {
+      font-size: 36px;
+      font-weight: 600;
+      color: var(--red);
+      padding-left: 28px;
+      position: relative;
+    }
+
+    .features li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--red);
+    }
+
+    .contact {
+      margin-top: 24px;
+    }
+
+    .contact .company {
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--maroon);
+      margin-bottom: 12px;
+    }
+
+    .contact p {
+      font-size: 30px;
+      color: var(--maroon);
+      line-height: 1.5;
+    }
+
+    /* ── Chart panels ── */
+    .chart-panel {
+      padding: 32px 36px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-title {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+    }
+
+    .chart-sub {
+      font-size: 22px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .chart-area {
+      flex: 1;
+      position: relative;
+    }
+
+    .chart-area svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .live-badge {
+      position: absolute;
+      right: 24px;
+      top: 24px;
+      background: var(--green);
+      color: #fff;
+      font-size: 28px;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 10px;
+    }
+
+    .donut-center {
+      font-size: 52px;
+      font-weight: 800;
+      fill: var(--text);
+    }
+
+    .donut-label {
+      font-size: 24px;
+      fill: var(--muted);
+    }
+
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .donut-legend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .donut-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Wind Farm Map -->
+    <section class="card map-panel">
+      <div class="map-header">
+        <div class="map-title">WIND FARM MAP</div>
+        <div class="map-controls">
+          <span class="pill active">Map View</span>
+          <span class="pill">Satellite View</span>
+          <span class="pill">Filters</span>
+          <span class="btn-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </span>
+        </div>
+      </div>
+      <div class="map-body">
+        <svg class="landscape" viewBox="0 0 2880 1200" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#87CEEB"/>
+              <stop offset="100%" stop-color="#B8D4E8"/>
+            </linearGradient>
+            <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4a9e5c"/>
+              <stop offset="100%" stop-color="#2d7a42"/>
+            </linearGradient>
+            <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3d8b50"/>
+              <stop offset="100%" stop-color="#256b35"/>
+            </linearGradient>
+            <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3498db"/>
+              <stop offset="100%" stop-color="#1a6fa8"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <rect width="2880" height="1200" fill="url(#sky)"/>
+          <!-- Water / coast -->
+          <path d="M0,680 Q720,620 1440,660 T2880,640 L2880,1200 L0,1200 Z" fill="url(#water)" opacity="0.85"/>
+          <!-- Hills -->
+          <path d="M0,900 Q480,720 960,800 Q1440,880 1920,760 Q2400,640 2880,820 L2880,1200 L0,1200 Z" fill="url(#hill2)"/>
+          <path d="M0,980 Q600,820 1200,880 Q1800,940 2400,860 Q2640,820 2880,900 L2880,1200 L0,1200 Z" fill="url(#hill1)"/>
+          <!-- Turbines (positions approximating original layout) -->
+          <g id="turbines">
+            <!-- helper: turbine at x,y with label -->
+          </g>
+        </svg>
+        <script>
+          (function () {
+            const positions = [
+              [180,720,'01'],[320,680,'02'],[460,700,'03'],[600,660,'04'],[740,690,'05'],
+              [880,650,'06'],[1020,670,'07'],[1160,640,'08'],[1300,660,'09'],[1440,630,'10'],
+              [1580,650,'11'],[1720,620,'12'],[1860,640,'13'],[2000,610,'14'],[2140,630,'15'],
+              [2280,600,'16'],[2420,620,'17'],[2560,590,'18'],[2700,610,'19'],
+              [250,820,'20'],[390,790,'21'],[530,810,'22'],[670,780,'23'],[810,800,'24'],
+              [950,770,'25'],[1090,790,'26'],[1230,760,'27'],[1370,780,'28'],[1510,750,'29'],
+              [400,900,'30'],[800,880,'31'],[1200,860,'32'],[1600,840,'33'],[2000,820,'34']
+            ];
+            const g = document.querySelector('#turbines');
+            positions.forEach(([x, y, label]) => {
+              const tg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+              tg.setAttribute('transform', `translate(${x},${y})`);
+              tg.innerHTML = `
+                <circle cx="0" cy="8" r="14" fill="#27ae60" opacity="0.5" filter="url(#glow)"/>
+                <circle cx="0" cy="8" r="6" fill="#2ecc71"/>
+                <line x1="0" y1="8" x2="0" y2="-38" stroke="#fff" stroke-width="3"/>
+                <g transform="translate(0,-38)">
+                  <line x1="0" y1="0" x2="0" y2="-28" stroke="#ecf0f1" stroke-width="2.5" transform="rotate(0)"/>
+                  <line x1="0" y1="0" x2="0" y2="-28" stroke="#ecf0f1" stroke-width="2.5" transform="rotate(120)"/>
+                  <line x1="0" y1="0" x2="0" y2="-28" stroke="#ecf0f1" stroke-width="2.5" transform="rotate(240)"/>
+                  <circle cx="0" cy="0" r="4" fill="#bdc3c7"/>
+                </g>
+                <rect x="-16" y="18" width="32" height="18" rx="4" fill="rgba(0,0,0,0.55)"/>
+                <text x="0" y="32" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Segoe UI,Arial">${label}</text>
+              `;
+              g.appendChild(tg);
+            });
+          })();
+        </script>
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background:#27ae60"></span> Online</div>
+          <div class="legend-item"><span class="dot" style="background:#f1c40f"></span> Standby</div>
+          <div class="legend-item"><span class="dot" style="background:#e74c3c"></span> Offline</div>
+          <div class="legend-item"><span class="dot" style="background:#3498db"></span> Maintenance</div>
+        </div>
+        <div class="zoom-controls">
+          <div class="zoom-btn">+</div>
+          <div class="zoom-btn">−</div>
+          <div class="zoom-btn">⌖</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sidebar -->
+    <aside class="card sidebar">
+      <div class="brand">V-SCADA</div>
+      <ul class="features">
+        <li>Real time data Monitoring</li>
+        <li>Alarm Notification SMS</li>
+        <li>SLDC Data Transfer Option</li>
+        <li>Report Generation</li>
+        <li>Mobile App</li>
+      </ul>
+      <div class="contact">
+        <div class="company">Versatile Automation</div>
+        <p>online.versatile@gmail.com</p>
+        <p>9791040814 / 8610702354</p>
+      </div>
+    </aside>
+
+    <!-- Power Output Over Time -->
+    <section class="card chart-panel">
+      <div class="chart-title">POWER OUTPUT OVER TIME (LIVE)</div>
+      <div class="chart-sub">Fleet aggregate — last 24 hours</div>
+      <div class="chart-area">
+        <div class="live-badge">86.4 MW</div>
+        <svg viewBox="0 0 1400 520" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#27ae60" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#27ae60" stop-opacity="0.05"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid -->
+          <g stroke="#e8edf2" stroke-width="1">
+            <line x1="60" y1="40" x2="60" y2="460"/><line x1="60" y1="460" x2="1360" y2="460"/>
+            <line x1="60" y1="380" x2="1360" y2="380"/><line x1="60" y1="300" x2="1360" y2="300"/>
+            <line x1="60" y1="220" x2="1360" y2="220"/><line x1="60" y1="140" x2="1360" y2="140"/>
+            <line x1="60" y1="60" x2="1360" y2="60"/>
+          </g>
+          <!-- Y labels -->
+          <g fill="#7f8c8d" font-size="18" font-family="Segoe UI,Arial">
+            <text x="10" y="465">0</text><text x="0" y="385">20</text><text x="0" y="305">40</text>
+            <text x="0" y="225">60</text><text x="0" y="145">80</text><text x="0" y="65">100</text>
+            <text x="4" y="30" font-size="16">MW</text>
+          </g>
+          <!-- X labels -->
+          <g fill="#7f8c8d" font-size="18" font-family="Segoe UI,Arial" text-anchor="middle">
+            <text x="60" y="490">12 AM</text><text x="237" y="490">3 AM</text><text x="414" y="490">6 AM</text>
+            <text x="591" y="490">9 AM</text><text x="768" y="490">12 PM</text><text x="945" y="490">3 PM</text>
+            <text x="1122" y="490">6 PM</text><text x="1299" y="490">9 PM</text><text x="1360" y="490">12 AM</text>
+          </g>
+          <!-- Area chart path (smoothed power curve) -->
+          <path d="M60,380 C180,360 240,340 320,320 S480,280 560,260 S720,220 800,200 S960,180 1040,170 S1200,160 1280,155 L1360,150 L1360,460 L60,460 Z"
+                fill="url(#areaGrad)"/>
+          <path d="M60,380 C180,360 240,340 320,320 S480,280 560,260 S720,220 800,200 S960,180 1040,170 S1200,160 1280,155 L1360,150"
+                fill="none" stroke="#27ae60" stroke-width="3"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Power Output By Turbine -->
+    <section class="card chart-panel">
+      <div class="chart-title">POWER OUTPUT BY TURBINE</div>
+      <div class="chart-sub">Current snapshot — 28 turbines online</div>
+      <div class="donut-wrap">
+        <div class="chart-area">
+          <svg viewBox="0 0 400 400">
+            <circle cx="200" cy="200" r="140" fill="none" stroke="#ecf0f1" stroke-width="48"/>
+            <!-- 71% green, 29% light green -->
+            <circle cx="200" cy="200" r="140" fill="none" stroke="#27ae60" stroke-width="48"
+              stroke-dasharray="622 880" stroke-dashoffset="0" transform="rotate(-90 200 200)"/>
+            <circle cx="200" cy="200" r="140" fill="none" stroke="#82e0aa" stroke-width="48"
+              stroke-dasharray="258 880" stroke-dashoffset="-622" transform="rotate(-90 200 200)"/>
+            <text x="200" y="195" text-anchor="middle" class="donut-center">86.4</text>
+            <text x="200" y="230" text-anchor="middle" class="donut-label">MW</text>
+          </svg>
+        </div>
+        <div class="donut-legend">
+          <div class="donut-legend-row">
+            <span class="dot" style="background:#27ae60"></span>
+            <span>&gt; 3.0 MW — 20 turbines (71%)</span>
+          </div>
+          <div class="donut-legend-row">
+            <span class="dot" style="background:#82e0aa"></span>
+            <span>2.0 – 3.0 MW — 8 turbines (29%)</span>
+          </div>
+          <div class="donut-legend-row">
+            <span class="dot" style="background:#f1c40f"></span>
+            <span>&lt; 2.0 MW — 0 turbines (0%)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
