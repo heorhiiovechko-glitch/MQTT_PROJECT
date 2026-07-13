@@ -16,7 +16,7 @@ public static class ErrorLog_db
     {
         bool Status = false;
         //string Log_Directory = Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath) + "\\ErrorLog\\" + LogFileName(DateTime.Now) + "\\";
-        string Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log_8881\\ErrorLog\\";
+        string Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log_8881\\ErrorLog\\";
         DateTime CurrentDateTime = DateTime.Now;
         string CurrentDateTimeString = CurrentDateTime.ToString();
 
@@ -76,7 +76,7 @@ public static class ErrorLog_db
     {
         bool Status = false;
         //string Log_Directory = Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath) + "\\ErrorLog\\" + LogFileName(DateTime.Now) + "\\";
-        string Log_Directory = @"C:\\inetpub\\wwwroot \\versatile_log_8881\\ErrorLog\\" ;
+        string Log_Directory = @"C:\\inetpub\\wwwroot\\versatile_log_8881\\ErrorLog\\" ;
         DateTime CurrentDateTime = DateTime.Now;
         string CurrentDateTimeString = CurrentDateTime.ToString();
         CheckCreateLogDirectory(Log_Directory);

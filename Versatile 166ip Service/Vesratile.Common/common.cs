@@ -55,7 +55,7 @@ namespace Versatile.Common
         //public static SqlDatabase mssql = new SqlDatabase();
         public static string MySql_MasterDB_Connection_String = Getsqlcreditials();
         public static string IpTable_Filed = "IMEI, IP_Address, Date_Of_Listener, Date_Stamp_IP, Date_Stamp_Data, Valid_Pkt, Error_Pkt";
-        public static string Device_Field = "UID,IMEI, Account_ID, Parent_ID,Format_Type, HTSC_No, Device_Name, LOC_No, WEG_No, Connect_Feeder, Pocket_Length, Device_Order, SF_No,Site_Location,  State, db_name,Phone_No_1,Phone_No_2,Phone_No_3,Phone_No_4,Phone_No_5,Phone_No_6,Phone_No_7,Region";
+        public static string Device_Field = "Device_Index, Device_Index as UID,IMEI, Account_ID, Parent_ID,Format_Type, HTSC_No, Device_Name, LOC_No, WEG_No, Connect_Feeder, Pocket_Length, Device_Order, SF_No,Site_Location,  State, db_name,Phone_No_1,Phone_No_2,Phone_No_3,Phone_No_4,Phone_No_5,Phone_No_6,Phone_No_7,Region";
 
         /*public common()
         {

@@ -25,16 +25,16 @@ public static class ActionLog
         string TypeSplit2 = string.Empty;
         //string Log_Directory = Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath) + "\\EventLog\\" + FolderName + "\\" + LogFileName_D(DateTime.Now) + "\\";
 
-        string Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\" + LogFileName(DateTime.Now) + "\\";
+        string Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\" + LogFileName(DateTime.Now) + "\\";
         if (FolderName == "COMMON" || FolderName == "SERVICE" || FolderName == "SMS" || FolderName == "SMSDEBUG")
         {
-            Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\" + FolderName + "\\";
+            Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\" + FolderName + "\\";
         }
         else
         {
             if (FolderName.IndexOf("SMSLOG") != -1)
             {
-                // Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\SMSLOG\\";
+                // Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\SMSLOG\\";
                 Log_Directory = Log_Directory + "SMSLOG\\";
                 TypeSplit2 = FolderName;
             }
@@ -42,7 +42,7 @@ public static class ActionLog
             {
                 TypeSplit1 = FolderName.Split('_')[0];
                 TypeSplit2 = FolderName.Split('_')[1];
-                // Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\"+TypeSplit1.ToString()+"\\";
+                // Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\"+TypeSplit1.ToString()+"\\";
                 Log_Directory = Log_Directory + TypeSplit1.ToString() + "\\";
             }
             else
@@ -131,16 +131,16 @@ public static class ActionLog
         string TypeSplit2 = string.Empty;
         //string Log_Directory = Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath) + "\\EventLog\\" + FolderName + "\\" + LogFileName_D(DateTime.Now) + "\\";
 
-        string Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\" + LogFileName(DateTime.Now) + "\\";
+        string Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\" + LogFileName(DateTime.Now) + "\\";
         if (FolderName == "COMMON" || FolderName == "SERVICE" || FolderName == "SMS" || FolderName == "SMSDEBUG")
         {
-            Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\" + FolderName + "\\";
+            Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\" + FolderName + "\\";
         }
         else
         {
             if (FolderName.IndexOf("SMSLOG") != -1)
             {
-                // Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\SMSLOG\\";
+                // Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\SMSLOG\\";
                 Log_Directory = Log_Directory + "SMSLOG\\";
                 TypeSplit2 = FolderName;
             }
@@ -148,7 +148,7 @@ public static class ActionLog
             {
                 TypeSplit1 = FolderName.Split('_')[0];
                 TypeSplit2 = FolderName.Split('_')[1];
-                // Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\"+TypeSplit1.ToString()+"\\";
+                // Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\"+TypeSplit1.ToString()+"\\";
                 Log_Directory = Log_Directory + TypeSplit1.ToString() + "\\";
             }
             else
@@ -328,12 +328,12 @@ public class ActionLogNew
         string TypeSplit2 = string.Empty;
         //string Log_Directory = Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath) + "\\EventLog\\" + FolderName + "\\" + LogFileName_D(DateTime.Now) + "\\";
 
-        string Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\" + LogFileName(DateTime.Now) + "\\";
+        string Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\" + LogFileName(DateTime.Now) + "\\";
 
 
         if (FolderName.IndexOf("SMSLOG") != -1)
         {
-            // Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\SMSLOG\\";
+            // Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\SMSLOG\\";
             Log_Directory = Log_Directory + "SMSLOG\\";
             TypeSplit2 = FolderName;
         }
@@ -341,12 +341,12 @@ public class ActionLogNew
         {
             TypeSplit1 = FolderName.Split('_')[0];
             TypeSplit2 = FolderName.Split('_')[1];
-            // Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\"+TypeSplit1.ToString()+"\\";
+            // Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\"+TypeSplit1.ToString()+"\\";
             Log_Directory = Log_Directory + TypeSplit1.ToString() + "\\";
         }
         else if (FolderName == "COMMON" || FolderName == "SERVICE" || FolderName == "SMS" || FolderName == "SMSDEBUG")
         {
-            Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog\\" + FolderName + "\\";
+            Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog\\" + FolderName + "\\";
         }
         else
         {

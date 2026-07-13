@@ -23,10 +23,10 @@ public static class ActionLog_db
         bool Status = false;
         //string Log_Directory = Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath) + "\\EventLog_db\\" + FolderName + "\\" + LogFileName_D(DateTime.Now) + "\\";
 
-        string Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog_db\\" + LogFileName(DateTime.Now) + "\\";
+        string Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog_db\\" + LogFileName(DateTime.Now) + "\\";
         if (FolderName == "COMMON" || FolderName == "SERVICE" || FolderName == "SMS"||FolderName == "STATUS")
         {
-            Log_Directory = "C:\\inetpub\\wwwroot \\versatile_log\\EventLog_db\\" + FolderName + "\\";
+            Log_Directory = "C:\\inetpub\\wwwroot\\versatile_log\\EventLog_db\\" + FolderName + "\\";
         }
         
         if (CheckCreateLogDirectory(Log_Directory))

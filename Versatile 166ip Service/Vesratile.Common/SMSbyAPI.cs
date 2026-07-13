@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -97,7 +97,7 @@ namespace Versatile.Common
             }
             catch (Exception er) { ErrorLog.Log_Exception(er, "SMSError"); }
 
-            //ActionLog.Log(LicenseValidity.LocalIPAddress(), EventLog_VS.SMS, pstatus + "->" + cstatus, "OK", "SMSDEBUG");
+            ActionLog.Log(LicenseValidity.LocalIPAddress(), EventLog_VS.SMS, pstatus + "->" + cstatus, "OK", "SMSDEBUG");
 
             if (ComparePreviousAndCurrentStatus(pstatus, cstatus) == true)
                 return "";
@@ -113,8 +113,11 @@ namespace Versatile.Common
 
 
             DataTable dt = mysql.MySql_GetDataTAble(Query, null, "COMMON", common.MySql_MasterDB_Connection_String);
-            if (dt == null)
+            if (dt == null || dt.Rows.Count == 0)
+            {
+                ActionLog.Log(LicenseValidity.LocalIPAddress(), EventLog_VS.SMS, "sms_alert empty or missing", "ER", "SMS");
                 return "";
+            }
 
             DataRow dr = dt.Rows[0];
 
@@ -130,7 +133,11 @@ namespace Versatile.Common
             string smsmsg = dr["smsmsgkey"].ToString().Trim();
             string smsmobilekey = dr["smsmobilekey"].ToString().Trim();
 
-            if (smsenable != 1) return "";
+            if (smsenable != 1)
+            {
+                ActionLog.Log(LicenseValidity.LocalIPAddress(), EventLog_VS.SMS, "smsenable=" + smsenable, "OFF", "SMS");
+                return "";
+            }
 
             // Sample URL Link for SMS- API
             //[http://api2.authkey.io/request.php?authkey=1f2d14a4cbc4b9ed&mobile=9894858161&country_code=91&sms=VERSATILE Alert 2026-03-20 01:27:26 Device : Swami G-250 Status Changed from RUN to Error&sender=VERTIL&pe_id=1701161735307028283]
@@ -161,7 +168,7 @@ namespace Versatile.Common
                 stringResult = objStreamReader.ReadToEnd();
                 objStreamReader.Close();
                 objStreamReader.Dispose();
-               //@@ActionLog.Log(LicenseValidity.LocalIPAddress(), EventLog_VS.SMS, MobileNumbers, Lmessage.ToString(), "SMSLOG_" + imei);
+               ActionLog.Log(LicenseValidity.LocalIPAddress(), EventLog_VS.SMS, MobileNumbers, Lmessage.ToString(), "SMSLOG_" + imei);
                 objWebResponse.Close();
                 //    if(MobileNumbers.IndexOf('+')!=-1)
                 smscounter = smscounter + 1;
@@ -184,7 +191,7 @@ namespace Versatile.Common
             }
             catch (Exception ex)
             {
-               //@@ActionLog.Log(LicenseValidity.LocalIPAddress(), EventLog_VS.SMS, ex.Message, "ER", "SMS");
+               ActionLog.Log(LicenseValidity.LocalIPAddress(), EventLog_VS.SMS, ex.Message, "ER", "SMS");
                 return (ex.ToString());
 
             }

@@ -633,7 +633,7 @@
             this.label18.Name = "label18";
             this.label18.Size = new System.Drawing.Size(55, 20);
             this.label18.TabIndex = 156;
-            this.label18.Text = ": 2019";
+            this.label18.Text = ": August 2026";
             // 
             // label19
             // 
@@ -644,7 +644,7 @@
             this.label19.Name = "label19";
             this.label19.Size = new System.Drawing.Size(102, 20);
             this.label19.TabIndex = 155;
-            this.label19.Text = ": Ver. 2.0.0.7";
+            this.label19.Text = ": 202607_100";
             // 
             // label20
             // 

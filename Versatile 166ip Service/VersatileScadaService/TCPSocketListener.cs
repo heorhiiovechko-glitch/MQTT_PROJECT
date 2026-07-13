@@ -241,85 +241,92 @@ namespace VersatileGPRSScada
                             IMEI = ParseReceiveBuffer_1(byteBuffer, size);
                             //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint,"CustomCommand Step 1: " + IMEI, "OK", "Thread");
                             #region web cOMMAND
-                            //if (!string.IsNullOrEmpty(IMEI))
-                            //{
-                            //    //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "CustomCommand Step 2 : " + IMEI, "OK", "Thread");
-                            //    string Query = string.Empty;
-                            //    try
-                            //    {
-                            //        Query = "Select " + common.Device_Field + " From device_register where IMEI = '" + IMEI + "'";
-                            //        DataTable dt = new MySqlDatabase().MySql_GetDataTAble(Query, Remote_IpAddress, IMEI, common.MySql_MasterDB_Connection_String);
+                            if (!string.IsNullOrEmpty(IMEI))
+                            {
+                                //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "CustomCommand Step 2 : " + IMEI, "OK", "Thread");
+                                string Query = string.Empty;
+                                try
+                                {
+                                    Query = "Select " + common.Device_Field + " From device_register where IMEI = '" + IMEI + "'";
+                                    DataTable dt = new MySqlDatabase().MySql_GetDataTAble(Query, Remote_IpAddress, IMEI, common.MySql_MasterDB_Connection_String);
 
-                            //        if (dt != null && dt.Rows.Count > 0)
-                            //        {
-                            //            DataRow dr = dt.Rows[0];
-                            //            int Devicetype = Convert.ToInt32(dr["Format_Type"].ToString().Trim());
-                            //            string DatabaseName = dr["db_name"].ToString().Trim();
-                            //            string MySql_CustomerDB_Connection_String = "SERVER=" + common.sqlserver + ";DATABASE=" + DatabaseName + ";PORT=" + common.sqlport + ";username=" + common.username + ";password=" + common.password + ";";
-                            //            Query = "Select * From device_status where IMEI = '" + IMEI + "'";
-                            //            dt = new MySqlDatabase().MySql_GetDataTAble(Query, Remote_IpAddress, IMEI, MySql_CustomerDB_Connection_String);
-                            //            if (dt != null && dt.Rows.Count > 0)
-                            //            {
-                            //                DataRow dr1 = dt.Rows[0];
-                            //                //Record_Index, IMEI, machine_state, machine_state_Z, Timestamp
-                            //                string M_state = dr1["machine_state"].ToString();
-                            //                string M_state1 = dr1["machine_state_Z"].ToString();
-                            //                if (M_state == "0" && M_state == M_state1)
-                            //                {
-                            //                    byte[] bytes = Encoding.ASCII.GetBytes("$CFG<Start>");
-                            //                    m_clientSocket.Send(bytes);
-                            //                    ////@@ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "CustomCommand Step 3 : " + IMEI + " $CFG<Start>", "OK", "Thread");
-                            //                    Query = "Update device_status Set machine_state = '0' , machine_state_Z = '-1' , Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'  where IMEI = '" + IMEI + "'";
-                            //                    new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
-                            //                }
-                            //                else if (M_state == "1" && M_state == M_state1)
-                            //                {
-                            //                    byte[] bytes = Encoding.ASCII.GetBytes("$CFG<Pause>");
-                            //                    m_clientSocket.Send(bytes);
-                            //                    ////@@ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "CustomCommand Step 3 : " + IMEI + " $CFG<Pause>", "OK", "Thread");
-                            //                    Query = "Update device_status Set machine_state = '1' , machine_state_Z = '-1', Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'   where IMEI = '" + IMEI + "'";
-                            //                    new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
-                            //                }
-                            //                else if (M_state == "2" && M_state == M_state1)
-                            //                {
-                            //                    byte[] bytes = Encoding.ASCII.GetBytes("$CFG<Quick>");
-                            //                    m_clientSocket.Send(bytes);
-                            //                    //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "CustomCommand Step 3 : " + IMEI + " $CFG<Quick>", "OK", "Thread");
-                            //                    Query = "Update device_status Set machine_state = '2' , machine_state_Z = '-1', Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'   where IMEI = '" + IMEI + "'";
-                            //                    new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
-                            //                }
-                            //                else if (M_state == "3" && M_state == M_state1)
-                            //                {
-                            //                    byte[] bytes = Encoding.ASCII.GetBytes("$CFG<Brake>");
-                            //                    m_clientSocket.Send(bytes);
-                            //                    //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "CustomCommand Step 3 : " + IMEI + " $CFG<Quick>", "OK", "Thread");
-                            //                    Query = "Update device_status Set machine_state = '3' , machine_state_Z = '-1' , Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'   where IMEI = '" + IMEI + "'";
-                            //                    new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
-                            //                }
-                            //                else
-                            //                {
-                            //                    ////@@ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "Device Command - Null State", "OK", IMEI + "_" + DateTime.Now.ToString("ddMMyyyy"));
-                            //                }
-                            //            }
-                            //            else
-                            //            {
-                            //                //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "Device Status - No Records", "OK", IMEI + "_" + DateTime.Now.ToString("ddMMyyyy"));
-                            //            }
-                            //        }
-
-
-                            //    }
-                            //    catch (Exception er)
-                            //    {
-                            //        ErrorLog.Log_Exception(er, "SocketListenerThreadStart() - > " + Query);
-                            //        //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "SocketListenerThreadStart Exception : " + IMEI + " Exception :" + er.Message, "OK", IMEI + "_" + DateTime.Now.ToString("ddMMyyyy"));
-                            //    }
-
+                                    if (dt != null && dt.Rows.Count > 0)
+                                    {
+                                        DataRow dr = dt.Rows[0];
+                                        int Devicetype = Convert.ToInt32(dr["Format_Type"].ToString().Trim());
+                                        string DatabaseName = dr["db_name"].ToString().Trim();
+                                        string MySql_CustomerDB_Connection_String = "SERVER=" + common.sqlserver + ";DATABASE=" + DatabaseName + ";PORT=" + common.sqlport + ";username=" + common.username + ";password=" + common.password + ";";
+                                        Query = "Select * From device_status where IMEI = '" + IMEI + "'";
+                                        dt = new MySqlDatabase().MySql_GetDataTAble(Query, Remote_IpAddress, IMEI, MySql_CustomerDB_Connection_String);
+                                        if (dt != null && dt.Rows.Count > 0)
+                                        {
+                                            DataRow dr1 = dt.Rows[0];
+                                            //Record_Index, IMEI, machine_state, machine_state_Z, Timestamp
+                                            string M_state = dr1["machine_state"].ToString();
+                                            string M_state1 = dr1["machine_state_Z"].ToString();
+                                            if (M_state == "0" && M_state == M_state1)
+                                            {
+                                                byte[] bytes = Encoding.ASCII.GetBytes("$CFG<Start>");
+                                                m_clientSocket.Send(bytes);
+                                                ////@@ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "CustomCommand Step 3 : " + IMEI + " $CFG<Start>", "OK", "Thread");
+                                                Query = "Update device_status Set machine_state = '0' , machine_state_Z = '-1' , Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'  where IMEI = '" + IMEI + "'";
+                                                new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
+                                            }
+                                            else if (M_state == "1" && M_state == M_state1)
+                                            {
+                                                byte[] bytes = Encoding.ASCII.GetBytes("$CFG<Pause>");
+                                                m_clientSocket.Send(bytes);
+                                                ////@@ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "CustomCommand Step 3 : " + IMEI + " $CFG<Pause>", "OK", "Thread");
+                                                Query = "Update device_status Set machine_state = '1' , machine_state_Z = '-1', Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'   where IMEI = '" + IMEI + "'";
+                                                new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
+                                            }
+                                            else if (M_state == "2" && M_state == M_state1)
+                                            {
+                                                byte[] bytes = Encoding.ASCII.GetBytes("$CFG<Quick>");
+                                                m_clientSocket.Send(bytes);
+                                                //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "CustomCommand Step 3 : " + IMEI + " $CFG<Quick>", "OK", "Thread");
+                                                Query = "Update device_status Set machine_state = '2' , machine_state_Z = '-1', Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'   where IMEI = '" + IMEI + "'";
+                                                new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
+                                            }
+                                            else if (M_state == "3" && M_state == M_state1)
+                                            {
+                                                byte[] bytes = Encoding.ASCII.GetBytes("$CFG<Brake>");
+                                                m_clientSocket.Send(bytes);
+                                                //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "CustomCommand Step 3 : " + IMEI + " $CFG<Quick>", "OK", "Thread");
+                                                Query = "Update device_status Set machine_state = '3' , machine_state_Z = '-1' , Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'   where IMEI = '" + IMEI + "'";
+                                                new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
+                                            }
+                                            else if (M_state == "4" && M_state == M_state1)
+                                            {
+                                                byte[] bytes = Encoding.ASCII.GetBytes("$CFG<Reset>");
+                                                m_clientSocket.Send(bytes);
+                                                Query = "Update device_status Set machine_state = '4' , machine_state_Z = '-1' , Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'   where IMEI = '" + IMEI + "'";
+                                                new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
+                                            }
+                                            else
+                                            {
+                                                ////@@ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "Device Command - Null State", "OK", IMEI + "_" + DateTime.Now.ToString("ddMMyyyy"));
+                                            }
+                                        }
+                                        else
+                                        {
+                                            //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "Device Status - No Records", "OK", IMEI + "_" + DateTime.Now.ToString("ddMMyyyy"));
+                                        }
+                                    }
 
 
-                            //    //m_stopClient = true;
-                            //    //m_markedForDeletion = true;
-                            //}
+                                }
+                                catch (Exception er)
+                                {
+                                    ErrorLog.Log_Exception(er, "SocketListenerThreadStart() - > " + Query);
+                                    //ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "SocketListenerThreadStart Exception : " + IMEI + " Exception :" + er.Message, "OK", IMEI + "_" + DateTime.Now.ToString("ddMMyyyy"));
+                                }
+
+
+
+                                //m_stopClient = true;
+                                //m_markedForDeletion = true;
+                            }
                             #endregion
 
                             //Thread.Sleep(100);

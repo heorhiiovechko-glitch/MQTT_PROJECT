@@ -296,6 +296,13 @@ namespace VersatileGPRSScada
                                                 Query = "Update device_status Set machine_state = '3' , machine_state_Z = '-1' , Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'   where IMEI = '" + IMEI + "'";
                                                 new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
                                             }
+                                            else if (M_state == "4" && M_state == M_state1)
+                                            {
+                                                byte[] bytes = Encoding.ASCII.GetBytes("$CFG<Reset>");
+                                                m_clientSocket.Send(bytes);
+                                                Query = "Update device_status Set machine_state = '4' , machine_state_Z = '-1' , Timestamp = '" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "'   where IMEI = '" + IMEI + "'";
+                                                new MySqlDatabase().MySql_insertData(Query, MySql_CustomerDB_Connection_String);
+                                            }
                                             else
                                             {
                                                 ////@@ActionLog.Log_Test(Remote_IpAddress, EventLog_VS.LocalEndpoint, "Device Command - Null State", "OK", IMEI + "_" + DateTime.Now.ToString("ddMMyyyy"));

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -132,7 +132,7 @@ namespace Versatile.Common
 
             //string D_Register =  Account_ID + "','" + Parent_ID + "','" + MachineName + "','" + Device_Order + "','" + HTSC_No + "','" + Site_Location + "','" + Region + "','";
             //string U_Reg = "Account_ID='" + Account_ID + "',Parent_ID='" + Parent_ID + "',Device_Name='" + MachineName + "',Device_Order='" + Device_Order + "',HTSC_No='" + HTSC_No + "',Site_Location='" + Site_Location + "',Region='" + Region + "'";
-            int smsenable = Convert.ToInt16(dr["SF_No"].ToString().Trim());
+            int smsenable = 0; int.TryParse(dr["SF_No"].ToString().Trim(), out smsenable);
             string[] mobile = new string[7];
             /* if ((dr["Phone_No_1"].ToString() != "") && (dr["Phone_No_1"].ToString() != null))
                  mobile[0] = "+91" + dr["Phone_No_1"].ToString().Trim();
@@ -194,7 +194,7 @@ namespace Versatile.Common
                             CurrentQuery = "insert into current_data(" + CurrentField + ") VALUES (" + CurrentValue + ")";
                         }
                         else*/
-                            CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[9].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
+                            CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[9].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where Device_Index='" + UID.Trim().ToString() + "'";
                         //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[9].Trim().ToString())) != 0))
                         if ((PreStatus == null) || (PreStatus == "") || (DeviceData[9].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                         {
@@ -248,7 +248,7 @@ namespace Versatile.Common
                                 CurrentQuery = "insert into current_data(" + E_CurrentField + ") VALUES (" + CurrentValue + ")";
                             }
                             else*/
-                                CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[6].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
+                                CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[6].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where Device_Index='" + UID.Trim().ToString() + "'";
                             //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[6].Trim().ToString())) != 0))
                             if ((PreStatus == null) || (PreStatus == "") || (DeviceData[6].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                             {
@@ -287,7 +287,7 @@ namespace Versatile.Common
                                 CurrentQuery = "insert into current_data(" + E_CurrentField + ") VALUES (" + CurrentValue + ")";
                             }
                             else*/
-                                CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[6].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
+                                CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[6].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where Device_Index='" + UID.Trim().ToString() + "'";
                             //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[6].Trim().ToString())) != 0))
                             if ((PreStatus == null) || (PreStatus == "") || (DeviceData[6].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                             {
@@ -324,7 +324,7 @@ namespace Versatile.Common
                                 CurrentQuery = "insert into current_data(" + E_CurrentField + ") VALUES (" + CurrentValue + ")";
                             }
                             else*/
-                                CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[6].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
+                                CurrentQuery = "update device_register set date_f='" + DeviceData[2].Trim().ToString() + "',time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[6].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where Device_Index='" + UID.Trim().ToString() + "'";
                             //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[6].Trim().ToString())) != 0))
                             if ((PreStatus == null) || (PreStatus == "") || (DeviceData[6].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                             {

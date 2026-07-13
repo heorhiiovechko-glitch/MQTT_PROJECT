@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,7 +8,7 @@ namespace Versatile.Common
 {
     class Type11
     {
-        string FieldType = "Message_ID, IMEI, Date_F, Time_F, Project_Version, ID_Number, tag_grpm, tag_rrpm, tag_windspd, tag_pitch, tag_react, tag_date, tag_time, tag_power, tag_status, tag_warning, tag_prod_kwh, tag_cons_kwh, tag_prod_kvarh, tag_cons_kvarh, tag_yaw_dir, tag_yaw_angle, tag_r_vol, tag_y_vol, tag_b_vol, tag_r_curr, tag_y_curr, tag_b_curr, tag_freq, tag_pow_factor, tag_small_g_kwh, tag_big_g_kwh, tag_pow_10_mins, tag_wind_10_mins, tag_gw_temp, tag_gv_temp, tag_gu_temp, tag_thy_temp, tag_amb_temp, tag_gearbox_temp, tag_nacl_temp, tag_gearbox_hss_temp, tag_cap_pnl_temp, tag_small_gw_temp, tag_small_gv_temp, tag_small_gu_temp, tag_hub_bear_temp, tag_fluid_couple_temp, tag_gen_de_bear_temp, tag_gen_nde_bear_temp, tag_hss_otr_temp, tag_intrnl_temp, tag_gad_kwh, tag_gam_kwh, tag_gay_kwh, tag_total_hrs, tag_access_hrs, tag_work_hrs, tag_wtg_ok_hrs, tag_grid_ok_hrs, tag_mac_tdy_avblty, tag_mac_mth_avblty, tag_mac_yr_avblty, tag_grid_tdy_avblty, tag_grid_mth_avblty, tag_grid_yr_avblty, tag_capcty_tdy_avblty, tag_capcty_mth_avblty, tag_capcty_yr_avblty, Log_Val, Acc_Val, Dummy1, Dummy2, Dummy3, Dummy4, Dummy5, Dummy6, Dummy7, Dummy8, Dummy9, Dummy10, Dummy11, Dummy12, Dummy13, Dummy14, Dummy15, Dummy16, Date_S, Time_S";
+        string FieldType = "Message_ID, IMEI, Date_F, Time_F, Project_Version, ID_Number, tag_grpm, tag_rrpm, tag_windspd, tag_pitch, tag_react, tag_date, tag_time, tag_power, tag_status, tag_warning, tag_prod_kwh, tag_cons_kwh, tag_prod_kvarh, tag_cons_kvarh, tag_yaw_dir, tag_yaw_angle, tag_r_vol, tag_y_vol, tag_b_vol, tag_r_curr, tag_y_curr, tag_b_curr, tag_freq, tag_pow_factor, tag_small_g_kwh, tag_big_g_kwh, tag_pow_10_mins, tag_wind_10_mins, tag_gw_temp, tag_gv_temp, tag_gu_temp, tag_thy_temp, tag_amb_temp, tag_gearbox_temp, tag_nacl_temp, tag_gearbox_hss_temp, tag_cap_pnl_temp, tag_small_gw_temp, tag_small_gv_temp, tag_small_gu_temp, tag_hub_bear_temp, tag_fluid_couple_temp, tag_gen_de_bear_temp, tag_gen_nde_bear_temp, tag_hss_otr_temp, tag_intrnl_temp, tag_gad_kwh, tag_gam_kwh, tag_gay_kwh, tag_total_hrs, tag_access_hrs, tag_work_hrs, tag_wtg_ok_hrs, tag_grid_ok_hrs, tag_mac_tdy_avblty, tag_mac_mth_avblty, tag_mac_yr_avblty, tag_grid_tdy_avblty, tag_grid_mth_avblty, tag_grid_yr_avblty, tag_capcty_tdy_avblty, tag_capcty_mth_avblty, tag_capcty_yr_avblty, Log_Val, Acc_Val, Dummy1, Dummy2, Dummy3, Dummy4, Dummy5, Dummy6, Dummy7, Dummy8, Dummy9, Dummy10, Dummy11, Dummy12, Dummy13, Dummy14, Dummy15, Dummy16, Date_S, Time_S";
         // string ErrorData_FieldType = "IMEI, Date_F, Time_F, Status, Phone,Date,Time,Date_S, Time_S, Project_Version";
         string ErrorFieldType = "Message_ID,IMEI, Date_F, Time_F, Status, Date,Time,Date_S, Time_S, Project_Version";
         string StatusField = "IMEI, date_f, time_f, date_s, time_s,date,time, status,type";
@@ -133,7 +133,7 @@ namespace Versatile.Common
 
             //string D_Register =  Account_ID + "','" + Parent_ID + "','" + MachineName + "','" + Device_Order + "','" + HTSC_No + "','" + Site_Location + "','" + Region + "','";
             //string U_Reg = "Account_ID='" + Account_ID + "',Parent_ID='" + Parent_ID + "',Device_Name='" + MachineName + "',Device_Order='" + Device_Order + "',HTSC_No='" + HTSC_No + "',Site_Location='" + Site_Location + "',Region='" + Region + "'";
-            int smsenable = Convert.ToInt16(dr["SF_No"].ToString().Trim());
+            int smsenable = 0; int.TryParse(dr["SF_No"].ToString().Trim(), out smsenable);
             string[] mobile = new string[7];
             /* if ((dr["Phone_No_1"].ToString() != "") && (dr["Phone_No_1"].ToString() != null))
                  mobile[0] = "+91" + dr["Phone_No_1"].ToString().Trim();
@@ -243,7 +243,7 @@ namespace Versatile.Common
                         }
                         catch { };
 
-                        CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "', windspeed='" + DeviceData[8].Trim().ToString() + "',power='" + DeviceData[13].Trim().ToString() + "', Gen1_Max='" + DeviceData[52].Trim().ToString() + "', Gen1_Hours_Max='" + (maxhor-minhor) + "' where UID='" + UID.Trim().ToString() + "'";
+                        CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "', windspeed='" + DeviceData[8].Trim().ToString() + "',power='" + DeviceData[13].Trim().ToString() + "', Gen1_Max='" + DeviceData[52].Trim().ToString() + "', Gen1_Hours_Max='" + (maxhor-minhor) + "' where Device_Index='" + UID.Trim().ToString() + "'";
                         //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[9].Trim().ToString())) != 0))
                         if ((PreStatus == null) || (PreStatus == "") || (DeviceData[14].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                         {
@@ -298,7 +298,7 @@ namespace Versatile.Common
                                 CurrentQuery = "insert into current_data(" + E_CurrentField + ") VALUES (" + CurrentValue + ")";
                             }
                             else*/
-                            CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
+                            CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where Device_Index='" + UID.Trim().ToString() + "'";
                             //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[6].Trim().ToString())) != 0))
                             if ((PreStatus == null) || (PreStatus == "") || (DeviceData[6].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                             {
@@ -337,7 +337,7 @@ namespace Versatile.Common
                                 CurrentQuery = "insert into current_data(" + E_CurrentField + ") VALUES (" + CurrentValue + ")";
                             }
                             else*/
-                            CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
+                            CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where Device_Index='" + UID.Trim().ToString() + "'";
                             //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[6].Trim().ToString())) != 0))
                             if ((PreStatus == null) || (PreStatus == "") || (DeviceData[6].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                             {
@@ -374,7 +374,7 @@ namespace Versatile.Common
                                 CurrentQuery = "insert into current_data(" + E_CurrentField + ") VALUES (" + CurrentValue + ")";
                             }
                             else*/
-                            CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where UID='" + UID.Trim().ToString() + "'";
+                            CurrentQuery = "update device_register set date_f=curdate(),time_f='" + DeviceData[3].Trim().ToString() + "',date_s=curdate(),time_s=curtime(),status='" + DeviceData[14].Trim().ToString() + "',devicedata='" + Ddata.ToString() + "' where Device_Index='" + UID.Trim().ToString() + "'";
                             //if ((PreStatus == null) || (PreStatus == "") || (string.Compare(PreStatus.Trim().ToString(), Left(DeviceData[6].Trim().ToString())) != 0))
                             if ((PreStatus == null) || (PreStatus == "") || (DeviceData[6].Trim().ToString().Contains(PreStatus.Trim().ToString()) == false))
                             {

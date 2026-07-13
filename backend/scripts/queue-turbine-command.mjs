@@ -21,13 +21,13 @@ function parseMysqlUrl(url) {
   };
 }
 
-const COMMANDS = { start: 0, stop: 1, reset: 2, pause: 3 };
+const COMMANDS = { start: 0, stop: 1, quick: 2, pause: 3, reset: 4 };
 
 const imei = process.argv[2];
 const command = (process.argv[3] || '').toLowerCase();
 
-if (!imei || !COMMANDS[command]) {
-  console.log('Usage: node scripts/queue-turbine-command.mjs <IMEI> <start|stop|reset|pause>');
+if (!imei || !(command in COMMANDS)) {
+  console.log('Usage: node scripts/queue-turbine-command.mjs <IMEI> <start|stop|quick|reset|pause>');
   process.exit(imei ? 1 : 0);
 }
 
@@ -68,7 +68,7 @@ if (tot === 0) {
 }
 
 try {
-  const payload = { start: '$CFG<Start>', stop: '$CFG<Pause>', reset: '$CFG<Quick>', pause: '$CFG<Brake>' }[command];
+  const payload = { start: '$CFG<Start>', stop: '$CFG<Pause>', quick: '$CFG<Quick>', reset: '$CFG<Reset>', pause: '$CFG<Brake>' }[command];
   await master.query(
     `INSERT INTO gateway_command_log (device_id, direction, payload, ack_status, ts)
      VALUES (?, 'OUT', ?, 'Pending', UTC_TIMESTAMP(3))`,

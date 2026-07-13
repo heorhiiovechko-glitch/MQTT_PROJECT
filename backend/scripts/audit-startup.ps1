@@ -15,12 +15,14 @@ Write-Host "=== WindOps Startup Audit ===" -ForegroundColor Cyan
 Write-Host "Root: $Root`n"
 
 Write-Host "--- Services ---" -ForegroundColor Yellow
-Get-Service -Name MySQL80 -ErrorAction SilentlyContinue |
+$serviceNames = @('MySQL80', 'emqx', 'VersatileGPRSScadaTest', 'VersatileGPRSScada8881', 'VersatileWD')
+Get-Service -Name $serviceNames -ErrorAction SilentlyContinue |
   Select-Object Name, Status, StartType |
   Format-Table -AutoSize
 
 Write-Host "--- Scheduled Tasks ---" -ForegroundColor Yellow
 $taskNames = @(
+  "ChennaiSCADA-Dashboard",
   "WindOps-EMQX",
   "WindOps-Backend",
   "WindOps-Dashboard",
@@ -70,18 +72,28 @@ if (Test-Path "$Root\backend\.env") {
 }
 
 Write-Host "`n--- ChennaiSCADA Services ---" -ForegroundColor Yellow
-foreach ($svc in @("ChennaiSCADA_8888", "ChennaiSCADA_8881", "ChennaiSCADA_Watchdog")) {
+foreach ($svc in @("VersatileGPRSScadaTest", "VersatileGPRSScada8881", "VersatileWD")) {
   $s = Get-Service -Name $svc -ErrorAction SilentlyContinue
-  if ($s) { Write-Host "  $($s.Name): $($s.Status)" -ForegroundColor Green }
+  if ($s) { Write-Host "  $($s.Name): $($s.Status) ($($s.StartType))" -ForegroundColor Green }
   else { Write-Host "  ${svc}: MISSING" -ForegroundColor Red }
 }
+
+Write-Host "`n--- Legacy SCADA Dashboard ---" -ForegroundColor Yellow
+$dashTask = Get-ScheduledTask -TaskName "ChennaiSCADA-Dashboard" -ErrorAction SilentlyContinue
+if ($dashTask) {
+  Write-Host "  ChennaiSCADA-Dashboard: $($dashTask.State) enabled=$($dashTask.Settings.Enabled)" -ForegroundColor Green
+} else {
+  Write-Host "  ChennaiSCADA-Dashboard: MISSING" -ForegroundColor Red
+}
+$dashUp = Test-PortListening 8080
+Write-Host "  :8080 PHP dashboard: $(if ($dashUp) { 'UP' } else { 'DOWN' })" -ForegroundColor $(if ($dashUp) { 'Green' } else { 'Red' })
 
 Write-Host "`n--- Legacy SCADA Sync ---" -ForegroundColor Yellow
 Write-Host "  Sync tasks require MySQL user vscada on va_master/va_powercon." -ForegroundColor DarkGray
 Write-Host "  Fix with: node backend/scripts/grant-vscada-mysql.mjs" -ForegroundColor DarkGray
 
 Write-Host "`n--- Listening Ports ---" -ForegroundColor Yellow
-$ports = @(3306, 1883, 8883, 3001, 4173, 8881, 8888)
+$ports = @(3306, 8080, 1883, 8883, 3001, 4173, 8881, 8888)
 foreach ($port in $ports) {
   $up = Test-PortListening $port
   $label = if ($up) { "UP" } else { "DOWN" }

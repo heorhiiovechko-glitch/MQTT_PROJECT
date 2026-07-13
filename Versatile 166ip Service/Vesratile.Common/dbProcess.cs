@@ -11,6 +11,19 @@ namespace Versatile.Common
 {
     public class MySqlDatabase
     {
+        // The bundled MySql.Data connector is very old and does not recognize MySQL 8's
+        // default 'utf8mb4' charset (throws "Character set 'utf8mb4' is not supported" on Open).
+        // Forcing a charset the connector knows avoids reading the server default.
+        private static string EnsureCharset(string cs)
+        {
+            if (string.IsNullOrEmpty(cs)) return cs;
+            if (cs.IndexOf("charset", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                if (!cs.TrimEnd().EndsWith(";")) cs += ";";
+                cs += "charset=utf8;";
+            }
+            return cs;
+        }
 
         public bool MySql_insertData(string Query, string MySql_Connection_String)
         {
@@ -20,7 +33,7 @@ namespace Versatile.Common
                 common comm = new common();
                 try
                 {
-                    MySqlConnection MyConn2 = new MySqlConnection(MySql_Connection_String);
+                    MySqlConnection MyConn2 = new MySqlConnection(EnsureCharset(MySql_Connection_String));
                     MySqlCommand MyCommand2 = new MySqlCommand(Query, MyConn2);
                     MySqlDataReader MyReader2;
                     MyConn2.Open();
@@ -63,7 +76,7 @@ namespace Versatile.Common
             {
                 try
                 {
-                    MySqlConnection MyConn2 = new MySqlConnection(MySql_Connection_String);
+                    MySqlConnection MyConn2 = new MySqlConnection(EnsureCharset(MySql_Connection_String));
                     MySqlCommand MyCommand2 = new MySqlCommand(Query, MyConn2);
 
                     MyConn2.Open();
@@ -113,7 +126,7 @@ namespace Versatile.Common
                 {
                     DataTable dt = new DataTable();
                     DataSet ds = new DataSet();
-                    MySqlConnection MyConn2 = new MySqlConnection(MySql_Connection_String);
+                    MySqlConnection MyConn2 = new MySqlConnection(EnsureCharset(MySql_Connection_String));
                     MySqlCommand MyCommand2 = new MySqlCommand(Query, MyConn2);
                     //common comm = new common();
                     try
@@ -160,7 +173,7 @@ namespace Versatile.Common
 
             string strSQL = "show processlist";
             System.Collections.ArrayList m_ProcessesToKill = new System.Collections.ArrayList();
-            MySqlConnection myConn = new MySqlConnection(MySql_Connection_String);
+            MySqlConnection myConn = new MySqlConnection(EnsureCharset(MySql_Connection_String));
             MySqlCommand myCmd = new MySqlCommand(strSQL, myConn);
             MySqlDataReader MyReader = null;
             try
