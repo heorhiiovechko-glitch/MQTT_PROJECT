@@ -41,3 +41,8 @@ temp/
 # Local database files
 *.db
 *.sqlite
+
+# Large archives (exceed GitHub limits or bloat the repo)
+release/File_5000.zip
+tools/emqx-*.zip
+tools/pandoc/
