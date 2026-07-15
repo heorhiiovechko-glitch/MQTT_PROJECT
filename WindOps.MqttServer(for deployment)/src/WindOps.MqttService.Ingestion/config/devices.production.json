@@ -1,0 +1,15 @@
+[
+  {
+    "//": "Registered pilot devices from MQTT_Connection_Sheet (2026-07-08). Add fleet turbines here as they are cut over to MQTT. Fill alertPhones to enable SMS on status change.",
+    "imei": "869988016655389",
+    "turbineId": "SAN 01",
+    "customerName": "Chennai WindOps",
+    "alertPhones": []
+  },
+  {
+    "imei": "862265073105450",
+    "turbineId": "SAN 07",
+    "customerName": "Chennai WindOps",
+    "alertPhones": []
+  }
+]

@@ -1,15 +1,15 @@
 <#
   package-client-setup.ps1
-  Assembles three client deployment bundles for 64-bit Windows Server production:
+  Assembles ChennaiSCADA client deployment release:
 
-    File_8888  - TCP device listener (port 8888) + Watchdog service
-    File_8881  - TCP device listener (port 8881)
-    File_5000  - PHP SCADA web dashboard (port 5000)
+    commands/    - all PowerShell install commands (single folder)
+    database/    - shared SQL scripts
+    File_8888/   - payload only (TCP 8888 + watchdog binaries)
+    File_8881/   - payload only (TCP 8881 binaries)
+    File_5000/   - payload only (PHP + SCADA dashboard)
+    INSTALLATION_GUIDE.md
 
-  Each bundle is a self-contained folder (and optional ZIP) with payload,
-  Install script, README, and SQL prerequisites.
-
-  Usage (elevated not required for packaging):
+  Usage:
     powershell -File D:\MQTT\scripts\package-client-setup.ps1
     powershell -File D:\MQTT\scripts\package-client-setup.ps1 -Build -Zip
 #>
@@ -26,6 +26,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$SetupDir  = Join-Path $ScriptDir "client-setup"
 
 function Copy-Tree([string]$src, [string]$dst) {
     if (-not (Test-Path $src)) { throw "Source not found: $src" }
@@ -33,40 +34,32 @@ function Copy-Tree([string]$src, [string]$dst) {
     Copy-Item (Join-Path $src "*") $dst -Recurse -Force
 }
 
-function New-PackageReadme([string]$path, [string]$title, [string]$body) {
-    $content = @"
-# $title
+function Publish-Folder([string]$src, [string]$dst, [string]$label) {
+    if (-not (Test-Path $src)) { throw "$label source not found: $src" }
+    if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+    Copy-Tree $src $dst
+    Write-Host "Published $label -> $dst" -ForegroundColor Green
+}
 
-$body
+function New-PayloadPackage([string]$name, [string]$payloadSrc, [string]$readmeBody) {
+    $pkg = Join-Path $ReleaseRoot $name
+    $payload = Join-Path $pkg "payload"
+    if (Test-Path $pkg) { Remove-Item $pkg -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $payload | Out-Null
+    Copy-Tree $payloadSrc $payload
+    if ($name -match '888') {
+        Copy-Item $LicenseSource (Join-Path $payload "License.vlic") -Force
+    }
+    $readme = @"
+# $name
 
-See **INSTALLATION_PROCEDURE.md** in the release root for full prerequisites and verification steps.
+$readmeBody
 
-## Quick install (Administrator PowerShell)
+Binaries only. Run install commands from ``..\commands\``.
 
-``````powershell
-cd `$PSScriptRoot
-.\Install-$title.ps1 -ServerIp <YOUR_SERVER_IP> -Start
-``````
-
-Replace `<YOUR_SERVER_IP>` with the server's public or LAN IPv4 address that field devices will connect to.
-
-## Default MySQL settings (change if needed)
-
-| Setting | Default |
-|---------|---------|
-| Server | localhost |
-| Port | 3306 |
-| User | chennai_scada_app |
-| Password | ChennaiSCADA_App_2026 |
-| Master DB | va_master |
-
-Example with custom credentials:
-
-``````powershell
-.\Install-$title.ps1 -ServerIp 192.168.1.100 -SqlUser myuser -SqlPass mypass -Start
-``````
+See ``..\INSTALLATION_GUIDE.md`` for the full installation guide.
 "@
-    Set-Content -Path $path -Value $content -Encoding UTF8
+    Set-Content -Path (Join-Path $pkg "README.md") -Value $readme -Encoding UTF8
 }
 
 if ($Build) {
@@ -83,87 +76,41 @@ if (-not (Test-Path $LicenseSource)) {
 
 New-Item -ItemType Directory -Force -Path $ReleaseRoot | Out-Null
 
-# ---- File_8888 -------------------------------------------------------------------------------
-Write-Host "`n=== Packaging File_8888 ===" -ForegroundColor Cyan
-$pkg8888 = Join-Path $ReleaseRoot "File_8888"
-$payload8888 = Join-Path $pkg8888 "payload"
-if (Test-Path $pkg8888) { Remove-Item $pkg8888 -Recurse -Force }
-New-Item -ItemType Directory -Force -Path $payload8888 | Out-Null
-Copy-Tree $BuildRoot\8888 $payload8888
-Copy-Item $LicenseSource (Join-Path $payload8888 "License.vlic") -Force
-Copy-Item (Join-Path $ScriptDir "client-setup\Install-File_8888.ps1") (Join-Path $pkg8888 "Install-File_8888.ps1") -Force
-New-Item -ItemType Directory -Force -Path (Join-Path $pkg8888 "sql") | Out-Null
-Copy-Item (Join-Path $RepoRoot "scripts\provision-scada-users.sql") (Join-Path $pkg8888 "sql\provision-scada-users.sql") -Force
-Copy-Item (Join-Path $RepoRoot "scripts\fix-scada-schema.sql") (Join-Path $pkg8888 "sql\fix-scada-schema.sql") -Force
-New-PackageReadme (Join-Path $pkg8888 "README.md") "File_8888" @"
-**ChennaiSCADA TCP Listener (port 8888) + Watchdog**
+Publish-Folder (Join-Path $SetupDir "commands") (Join-Path $ReleaseRoot "commands") "commands"
+Publish-Folder (Join-Path $SetupDir "database") (Join-Path $ReleaseRoot "database") "database"
+Copy-Item (Join-Path $SetupDir "INSTALLATION_GUIDE.md") (Join-Path $ReleaseRoot "INSTALLATION_GUIDE.md") -Force
+Write-Host "Published INSTALLATION_GUIDE.md" -ForegroundColor Green
 
-Installs:
-- Windows service **VersatileGPRSScadaTest** (TCP 8888)
-- Windows service **VersatileWD** (watchdog for 8888 listener)
-- Firewall rule for inbound TCP 8888
-- Device log folders under ``C:\inetpub\wwwroot\versatile_log\``
-
-Requires: .NET Framework 4.8, MySQL 8.0 with ``va_master`` database.
+Write-Host "`n=== Packaging payloads ===" -ForegroundColor Cyan
+New-PayloadPackage "File_8888" (Join-Path $BuildRoot "8888") @"
+TCP listener (port 8888) + watchdog service binaries.
+Install: ``cd ..\commands; .\Install-File_8888.ps1 -ServerIp <IP> -Start``
 "@
 
-# ---- File_8881 -------------------------------------------------------------------------------
-Write-Host "=== Packaging File_8881 ===" -ForegroundColor Cyan
-$pkg8881 = Join-Path $ReleaseRoot "File_8881"
-$payload8881 = Join-Path $pkg8881 "payload"
-if (Test-Path $pkg8881) { Remove-Item $pkg8881 -Recurse -Force }
-New-Item -ItemType Directory -Force -Path $payload8881 | Out-Null
-Copy-Tree $BuildRoot\8881 $payload8881
-Copy-Item $LicenseSource (Join-Path $payload8881 "License.vlic") -Force
-Copy-Item (Join-Path $ScriptDir "client-setup\Install-File_8881.ps1") (Join-Path $pkg8881 "Install-File_8881.ps1") -Force
-New-Item -ItemType Directory -Force -Path (Join-Path $pkg8881 "sql") | Out-Null
-Copy-Item (Join-Path $RepoRoot "scripts\provision-scada-users.sql") (Join-Path $pkg8881 "sql\provision-scada-users.sql") -Force
-Copy-Item (Join-Path $RepoRoot "scripts\fix-scada-schema.sql") (Join-Path $pkg8881 "sql\fix-scada-schema.sql") -Force
-New-PackageReadme (Join-Path $pkg8881 "README.md") "File_8881" @"
-**ChennaiSCADA TCP Listener (port 8881)**
-
-Installs:
-- Windows service **VersatileGPRSScada8881** (TCP 8881)
-- Firewall rule for inbound TCP 8881
-- Device log folders under ``C:\inetpub\wwwroot\versatile_log\``
-
-Requires: .NET Framework 4.8, MySQL 8.0 with ``va_master`` database.
-Can run on the same server as File_8888 or on a separate load-test server.
+New-PayloadPackage "File_8881" (Join-Path $BuildRoot "8881") @"
+TCP listener (port 8881) binaries.
+Install: ``cd ..\commands; .\Install-File_8881.ps1 -ServerIp <IP> -Start``
 "@
 
-# ---- File_5000 -------------------------------------------------------------------------------
-Write-Host "=== Packaging File_5000 ===" -ForegroundColor Cyan
-$pkg5000 = Join-Path $ReleaseRoot "File_5000"
-$payload5000 = Join-Path $pkg5000 "payload"
-if (Test-Path $pkg5000) { Remove-Item $pkg5000 -Recurse -Force }
-New-Item -ItemType Directory -Force -Path (Join-Path $payload5000 "php") | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $payload5000 "scada") | Out-Null
-Copy-Tree $PhpSource (Join-Path $payload5000 "php")
-Copy-Tree $ScadaSource (Join-Path $payload5000 "scada")
-Copy-Item (Join-Path $ScriptDir "client-setup\Install-File_5000.ps1") (Join-Path $pkg5000 "Install-File_5000.ps1") -Force
-New-Item -ItemType Directory -Force -Path (Join-Path $pkg5000 "sql") | Out-Null
-Copy-Item (Join-Path $RepoRoot "scripts\provision-scada-users.sql") (Join-Path $pkg5000 "sql\provision-scada-users.sql") -Force
-Copy-Item (Join-Path $RepoRoot "scripts\fix-scada-schema.sql") (Join-Path $pkg5000 "sql\fix-scada-schema.sql") -Force
-New-PackageReadme (Join-Path $pkg5000 "README.md") "File_5000" @"
-**ChennaiSCADA PHP Web Dashboard (port 5000)**
+$pkg5000Payload = Join-Path $ReleaseRoot "File_5000\payload"
+if (Test-Path (Join-Path $ReleaseRoot "File_5000")) { Remove-Item (Join-Path $ReleaseRoot "File_5000") -Recurse -Force }
+New-Item -ItemType Directory -Force -Path (Join-Path $pkg5000Payload "php") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $pkg5000Payload "scada") | Out-Null
+Copy-Tree $PhpSource (Join-Path $pkg5000Payload "php")
+Copy-Tree $ScadaSource (Join-Path $pkg5000Payload "scada")
+Set-Content -Path (Join-Path $ReleaseRoot "File_5000\README.md") -Encoding UTF8 -Value @"
+# File_5000
 
-Installs:
-- Portable PHP 8.x runtime to ``C:\Program Files\ChennaiSCADA\php``
-- SCADA PHP application to ``D:\Scada`` (configurable)
-- Scheduled task **ChennaiSCADA-Dashboard-5000** (auto-start at boot)
-- Firewall rule for inbound TCP 5000
+PHP SCADA web dashboard (port 5000) payload.
 
-Requires: MySQL 8.0 with ``va_master`` + customer databases (``va_*``).
-Default login after SQL provision: ``admin`` / ``Scada@2026``
+Install: ``cd ..\commands; .\Install-File_5000.ps1 -Start``
+
+See ``..\INSTALLATION_GUIDE.md``.
 "@
 
-# ---- Master procedure doc --------------------------------------------------------------------
-Copy-Item (Join-Path $ScriptDir "client-setup\INSTALLATION_PROCEDURE.md") (Join-Path $ReleaseRoot "INSTALLATION_PROCEDURE.md") -Force
-
-# ---- Optional ZIP ----------------------------------------------------------------------------
 if ($Zip) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    foreach ($name in @("File_8888","File_8881","File_5000")) {
+    foreach ($name in @("commands","database","File_8888","File_8881","File_5000")) {
         $folder = Join-Path $ReleaseRoot $name
         $zipPath = Join-Path $ReleaseRoot "$name.zip"
         if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
@@ -171,9 +118,15 @@ if ($Zip) {
         $sizeMb = [math]::Round((Get-Item $zipPath).Length / 1MB, 1)
         Write-Host "Created $zipPath ($sizeMb MB)" -ForegroundColor Green
     }
-    $procZip = Join-Path $ReleaseRoot "INSTALLATION_PROCEDURE.zip"
+    $guideZip = Join-Path $ReleaseRoot "INSTALLATION_GUIDE.zip"
+    if (Test-Path (Join-Path $ReleaseRoot "INSTALLATION_GUIDE.md")) {
+        Compress-Archive -Path (Join-Path $ReleaseRoot "INSTALLATION_GUIDE.md") -DestinationPath $guideZip -Force
+    }
     if (Test-Path (Join-Path $ReleaseRoot "INSTALLATION_PROCEDURE.md")) {
-        Compress-Archive -Path (Join-Path $ReleaseRoot "INSTALLATION_PROCEDURE.md") -DestinationPath $procZip -Force
+        Remove-Item (Join-Path $ReleaseRoot "INSTALLATION_PROCEDURE.md") -Force
+    }
+    if (Test-Path (Join-Path $ReleaseRoot "INSTALLATION_PROCEDURE.zip")) {
+        Remove-Item (Join-Path $ReleaseRoot "INSTALLATION_PROCEDURE.zip") -Force
     }
 }
 

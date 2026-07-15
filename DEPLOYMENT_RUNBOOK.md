@@ -4,6 +4,8 @@
 **Owner:** deployment/test
 **Rule of engagement:** On the old server we **run the pre-built binaries directly (no compile)** first, test here, fix code only for issues found in test, and **only build the installer image after all tests pass**. Then we install + test **way2**.
 
+> **Linux deployment:** For the MQTT stack on Ubuntu/Debian (recommended for 300-turbine production), see **`docs/LINUX_DEPLOYMENT_RUNBOOK.md`**.
+
 Legend: `[ ]` = todo, `[~]` = in progress, `[x]` = done, `[!]` = blocked/needs input.
 
 ---

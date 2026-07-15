@@ -5,9 +5,11 @@
   "type": "module",
   "description": "Build client-facing Word documents from project markdown",
   "scripts": {
-    "phase-d": "node build-phase-d.mjs"
+    "phase-d": "node build-phase-d.mjs",
+    "mqtt-specs": "node build-mqtt-specs.mjs"
   },
   "dependencies": {
+    "@md2docx/md2docx": "^0.0.1",
     "docx": "^9.0.0"
   }
 }

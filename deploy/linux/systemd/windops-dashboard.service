@@ -1,0 +1,17 @@
+[Unit]
+Description=WindOps React Dashboard (vite preview)
+After=network-online.target windops-backend.service
+Wants=windops-backend.service
+
+[Service]
+Type=simple
+User=windops
+Group=windops
+WorkingDirectory=/opt/windops/windflow-vision-main
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npm run preview -- --port 4173 --host 0.0.0.0
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

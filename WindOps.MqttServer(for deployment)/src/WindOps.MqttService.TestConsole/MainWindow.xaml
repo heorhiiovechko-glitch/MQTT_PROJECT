@@ -1,0 +1,479 @@
+<Window x:Class="WindOps.MqttService.TestConsole.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WindOps MQTT — Test Console"
+        Icon="app.ico"
+        Height="760" Width="1150" MinHeight="560" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="{x:Static SystemColors.ControlBrush}">
+
+    <DockPanel>
+
+        <!-- ================= Menu bar ================= -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Service">
+                <MenuItem x:Name="StartMenuItem" Header="_Start" Click="StartButton_Click"
+                          ToolTip="Start the ingestion service with the current configuration."/>
+                <MenuItem x:Name="StopMenuItem" Header="Sto_p" Click="StopButton_Click" IsEnabled="False"
+                          ToolTip="Stop the running service."/>
+                <Separator/>
+                <MenuItem Header="E_xit" Click="ExitMenu_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_User guide" Click="ShowGuide_Click"
+                          ToolTip="Open the built-in guide that explains every element of this application."/>
+            </MenuItem>
+        </Menu>
+
+        <!-- ================= Toolbar ================= -->
+        <ToolBarTray DockPanel.Dock="Top">
+            <ToolBar>
+                <Button x:Name="StartButton" Click="StartButton_Click" Padding="10,3"
+                        ToolTip="Reads all values from the Configuration tabs and starts the real ingestion pipeline (broker connection, validation, routing, storage, alerts).">
+                    ▶ Start service
+                </Button>
+                <Button x:Name="StopButton" Click="StopButton_Click" IsEnabled="False" Padding="10,3"
+                        ToolTip="Disconnects from the broker and stops the pipeline. Configuration stays as entered.">
+                    ■ Stop
+                </Button>
+                <Separator/>
+                <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="{StaticResource Danger}"
+                         VerticalAlignment="Center" Margin="8,0,5,0"/>
+                <TextBlock x:Name="StatusText" Text="Stopped" VerticalAlignment="Center" FontWeight="SemiBold"
+                           ToolTip="Green = the service is running and subscribed. Red = stopped."/>
+            </ToolBar>
+        </ToolBarTray>
+
+        <!-- ================= Status bar: live counters ================= -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem ToolTip="Valid telemetry messages from registered devices that were stored.">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Telemetry: "/><TextBlock x:Name="TelemetryValue" Text="0" FontWeight="Bold"/>
+                </StackPanel>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem ToolTip="Event messages stored (device events plus status changes detected in telemetry).">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Events: "/><TextBlock x:Name="EventsValue" Text="0" FontWeight="Bold"/>
+                </StackPanel>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem ToolTip="Valid messages from IMEIs that are NOT in the Devices list. Per the specification they go to a temporary log only, never the database.">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Unregistered: "/><TextBlock x:Name="UnregValue" Text="0" FontWeight="Bold"/>
+                </StackPanel>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem ToolTip="Messages rejected by validation (bad JSON, missing tags, wrong value types). Each is written to the dead-letter log with the reason.">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Dead-letter: "/><TextBlock x:Name="DeadValue" Text="0" FontWeight="Bold"/>
+                </StackPanel>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem ToolTip="SMS alerts raised on device status changes (with the Logging provider they appear in the live log instead of being sent).">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="SMS alerts: "/><TextBlock x:Name="SmsValue" Text="0" FontWeight="Bold"/>
+                </StackPanel>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- ================= Main content ================= -->
+        <Grid Margin="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*" MinWidth="340"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="7*" MinWidth="420"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== Left: configuration ===== -->
+            <GroupBox Grid.Column="0" Header="Configuration  (values are read when you click Start)">
+                <TabControl x:Name="ConfigTabs" Margin="4">
+
+                    <!-- Broker -->
+                    <TabItem Header="Broker">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="8">
+                                <CheckBox x:Name="EmbeddedBrokerCheck" Content="Use built-in broker (no external MQTT server needed)"
+                                          IsChecked="True" Margin="0,6,0,0"
+                                          Checked="EmbeddedBroker_Toggled" Unchecked="EmbeddedBroker_Toggled"
+                                          ToolTip="Checked: the app hosts its own MQTT broker on the port below — everything runs self-contained on this PC. Unchecked: the service connects to the external broker configured underneath."/>
+                                <TextBlock Text="Built-in broker port" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="BrokerPortBox" Text="1883"
+                                         ToolTip="TCP port for the built-in broker. Change it if 1883 is already in use on this PC."/>
+
+                                <Separator Margin="0,12"/>
+                                <TextBlock Text="External broker — used only when the box above is unchecked."
+                                           Style="{StaticResource HelpText}"/>
+
+                                <TextBlock Text="Host" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="HostBox" Text="localhost"
+                                         ToolTip="Hostname or IP of the external MQTT broker (e.g. the pilot EMQX server)."/>
+                                <TextBlock Text="Port" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="PortBox" Text="8883"
+                                         ToolTip="Broker port. Production uses 8883 with TLS; plain MQTT is usually 1883."/>
+                                <CheckBox x:Name="TlsCheck" Content="Use TLS" Margin="0,8,0,0"
+                                          ToolTip="Encrypt the connection. Required by the specification for production (port 8883)."/>
+                                <CheckBox x:Name="AllowUntrustedCheck" Content="Allow untrusted / self-signed certificates" Margin="0,6,0,0"
+                                          ToolTip="Accept a broker certificate that is not in the Windows trust store. Needed for the pilot broker's self-signed certificate; turn off once a commercial certificate is installed."/>
+                                <TextBlock Text="Username" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="UsernameBox"
+                                         ToolTip="Broker account username (e.g. windops_ingest on the pilot). Leave empty for the built-in broker."/>
+                                <TextBlock Text="Password" Style="{StaticResource FieldLabel}"/>
+                                <PasswordBox x:Name="PasswordBox"
+                                             ToolTip="Broker account password. Stored only for this session."/>
+                                <TextBlock Text="Client ID" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="ClientIdBox" Text="windops-ingestion"
+                                         ToolTip="MQTT client identifier of the service connection. Must be unique per broker connection."/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Pipeline -->
+                    <TabItem Header="Pipeline">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="8">
+                                <TextBlock Text="Parallel shards" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="ShardsBox" Text="4"
+                                         ToolTip="Number of parallel processing lanes. Messages are assigned to a lane by IMEI, so one device's messages always stay in order regardless of this number."/>
+                                <TextBlock Text="Queue capacity per shard" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="QueueCapacityBox" Text="5000"
+                                         ToolTip="How many messages one lane may buffer before the receive side waits (backpressure). Protects memory during bursts; nothing is dropped."/>
+                                <TextBlock Style="{StaticResource HelpText}"
+                                           Text="The defaults handle hundreds of turbines at 1 message/second. Raise the shard count for larger fleets, then confirm with a load test."/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Storage -->
+                    <TabItem Header="Storage">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="8">
+                                <TextBlock Text="Backend" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="StorageBackendCombo" SelectionChanged="StorageBackend_Changed"
+                                          ToolTip="File: writes JSON Lines files into the data directory — zero setup, ideal for testing. Postgres: writes to the PostgreSQL database below, as in production.">
+                                    <ComboBoxItem Content="File" IsSelected="True"/>
+                                    <ComboBoxItem Content="Postgres"/>
+                                </ComboBox>
+                                <TextBlock Text="Data directory" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="DataDirBox" Text="data"
+                                         ToolTip="Folder (relative to the .exe) for file output: telemetry\, events\, unregistered\, dead-letter\. The last two are always written here even with the Postgres backend."/>
+
+                                <Separator Margin="0,12"/>
+                                <TextBlock Text="PostgreSQL — used only when the backend is Postgres." Style="{StaticResource HelpText}"/>
+                                <TextBlock Text="Connection string" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="PgConnBox" Text="Host=localhost;Port=5432;Database=windops;Username=postgres;Password=postgres"
+                                         ToolTip="Standard Npgsql connection string to your PostgreSQL server."/>
+                                <CheckBox x:Name="PgAutoSchemaCheck" Content="Auto-create schema/tables on start" IsChecked="True" Margin="0,8,0,0"
+                                          ToolTip="On start, create the telemetry/events tables and indexes if they do not exist."/>
+                                <TextBlock Text="Retention days (0 = keep forever)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="PgRetentionBox" Text="40"
+                                         ToolTip="Rows older than this many days are deleted by a periodic cleanup job."/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- SMS -->
+                    <TabItem Header="SMS">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="8">
+                                <TextBlock Text="Provider" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="SmsProviderCombo"
+                                          ToolTip="Logging: alerts are written to the live log only — safe for testing. Http: alerts are sent to the real SMS gateway configured below.">
+                                    <ComboBoxItem Content="Logging" IsSelected="True"/>
+                                    <ComboBoxItem Content="Http"/>
+                                </ComboBox>
+                                <TextBlock Text="URL template" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="SmsUrlBox" Text="https://api.provider.com/send?to={phone}&amp;text={message}&amp;key=SECRET"
+                                         ToolTip="Your SMS gateway URL. {phone} and {message} are replaced (URL-encoded) for each alert."/>
+                                <TextBlock Text="HTTP method" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="SmsMethodBox" Text="GET"
+                                         ToolTip="GET or POST, per your gateway's API."/>
+                                <TextBlock Text="Authorization header (optional)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="SmsAuthBox"
+                                         ToolTip="Value for the Authorization header if your gateway requires one (e.g. Bearer &lt;token&gt;)."/>
+                                <TextBlock Style="{StaticResource HelpText}"
+                                           Text="Alert phone numbers come from the Devices tab (one device can have several, comma-separated). An alert is raised whenever a device's status changes."/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- License -->
+                    <TabItem Header="License">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="8">
+                                <CheckBox x:Name="LicenseEnabledCheck" Content="Enable license check at startup" Margin="0,6,0,0"
+                                          ToolTip="When enabled, the service refuses to start without a valid, unexpired key — as it will in production."/>
+                                <TextBlock Text="License key (WINDOPS-YYYYMMDD-XXXXXXXX)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="LicenseKeyBox"
+                                         ToolTip="The key to validate at startup. The date part is the expiry day."/>
+                                <TextBlock Text="Secret" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="LicenseSecretBox" Text="WINDOPS"
+                                         ToolTip="Shared secret used to derive the key's checksum. Must match between key generation and validation."/>
+                                <Button Content="Generate a valid key (expires in 1 year)" Margin="0,12,0,0" Padding="10,4"
+                                        HorizontalAlignment="Left" Click="GenerateKey_Click"
+                                        ToolTip="Creates a key valid for one year with the secret above and fills the key field."/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Devices -->
+                    <TabItem Header="Devices">
+                        <DockPanel Margin="8">
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource HelpText}" Margin="0,0,0,6"
+                                       Text="The device registry: messages are stored only for IMEIs listed here. Any other IMEI is quarantined in the unregistered log, exactly as the specification requires. Edit cells directly; a new row is added at the bottom."/>
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="Add sample device" Padding="10,4" Click="AddSampleDevice_Click"
+                                        ToolTip="Appends a device with an auto-generated IMEI/turbine ID that you can edit."/>
+                                <Button Content="Clear all" Padding="10,4" Margin="8,0,0,0" Click="ClearDevices_Click"
+                                        ToolTip="Removes every device from the registry (all incoming messages will then count as unregistered)."/>
+                            </StackPanel>
+                            <DataGrid x:Name="DevicesGrid" AutoGenerateColumns="False" CanUserAddRows="True"
+                                      HeadersVisibility="Column"
+                                      ToolTip="Registered devices. IMEI must be the 15-digit device identifier used in the message envelope and topic.">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="IMEI" Binding="{Binding Imei}" Width="2*"/>
+                                    <DataGridTextColumn Header="Turbine" Binding="{Binding TurbineId}" Width="*"/>
+                                    <DataGridTextColumn Header="Customer" Binding="{Binding CustomerName}" Width="*"/>
+                                    <DataGridTextColumn Header="Alert phones (comma-sep)" Binding="{Binding Phones}" Width="1.5*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+
+                    <!-- User guide -->
+                    <TabItem Header="User guide" x:Name="GuideTab">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="10,4,10,16" MaxWidth="640" HorizontalAlignment="Left">
+
+                                <TextBlock Style="{StaticResource GuideH1}" Text="What this application is"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="This Test Console runs the real WindOps MQTT ingestion service — the same validation, routing, storage, alerting and licensing code that runs on the server — inside a desktop window, so you can test every requirement without any server installation. Nothing here is a simulation of the service; only the turbines are simulated."/>
+
+                                <TextBlock Style="{StaticResource GuideH1}" Text="Quick start (3 steps)"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="1. Leave the Broker tab on 'Use built-in broker'.  2. Click ▶ Start service in the toolbar.  3. In 'Publish a test message', click 'Publish message'. The Telemetry counter in the status bar increases by one and the live log shows the stored message."/>
+
+                                <TextBlock Style="{StaticResource GuideH1}" Text="Toolbar and menu"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="▶ Start service — reads every value from the Configuration tabs and starts the pipeline. If a value is invalid (e.g. the external broker is unreachable) a message box explains why. ■ Stop — disconnects and stops the pipeline; your configuration is kept. The dot and word next to the buttons show the current state (green Running / red Stopped). The Service menu duplicates Start/Stop and adds Exit; Help → User guide opens this page."/>
+
+                                <TextBlock Style="{StaticResource GuideH1}" Text="Status bar (bottom edge) — live counters"/>
+                                <TextBlock Style="{StaticResource GuideBody}" Text="Updated five times a second while the service runs:"/>
+                                <TextBlock Style="{StaticResource GuideBody}" Text="• Telemetry — valid telemetry messages from registered devices that were stored."/>
+                                <TextBlock Style="{StaticResource GuideBody}" Text="• Events — stored event messages, including status changes detected inside telemetry."/>
+                                <TextBlock Style="{StaticResource GuideBody}" Text="• Unregistered — valid messages whose IMEI is not in the Devices list; they go to a temporary log only, never the database (spec rule)."/>
+                                <TextBlock Style="{StaticResource GuideBody}" Text="• Dead-letter — messages rejected by validation; each is logged with the exact reason."/>
+                                <TextBlock Style="{StaticResource GuideBody}" Text="• SMS alerts — alerts raised on status changes; with the Logging provider they appear in the live log instead of being sent."/>
+
+                                <TextBlock Style="{StaticResource GuideH1}" Text="Configuration tabs (left panel)"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="All values are read once, when you click Start. To apply a change: Stop, edit, Start again."/>
+
+                                <TextBlock Style="{StaticResource GuideH2}" Text="Broker"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="With 'Use built-in broker' checked the app hosts its own MQTT broker on the given port and the whole test runs on this PC. Uncheck it to connect to a real broker instead: enter host, port, TLS options and credentials. 'Allow untrusted certificates' is needed for the pilot broker's self-signed certificate. The Client ID identifies this service connection on the broker."/>
+
+                                <TextBlock Style="{StaticResource GuideH2}" Text="Pipeline"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="Shards = parallel processing lanes; messages are assigned by IMEI so one device is always processed in order. Queue capacity = messages one lane may buffer before the receiver waits (backpressure — bursts are absorbed, nothing is dropped). Verify changed values with a load test."/>
+
+                                <TextBlock Style="{StaticResource GuideH2}" Text="Storage"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="File backend writes JSON Lines files under the data directory (telemetry\, events\) — no database needed. Postgres backend writes to the configured PostgreSQL exactly as production will; with auto-create on, tables and indexes are created on first start and rows older than the retention window are cleaned up periodically. Dead-letter and unregistered messages are always written as files under the data directory, whichever backend is selected."/>
+
+                                <TextBlock Style="{StaticResource GuideH2}" Text="SMS"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="Logging provider prints each alert into the live log — use this for tests. Http provider calls your SMS gateway: put its URL in the template with {phone} and {message} placeholders, choose GET or POST, and add an Authorization header if required. Recipients are the phone numbers listed per device in the Devices tab."/>
+
+                                <TextBlock Style="{StaticResource GuideH2}" Text="License"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="Reproduces the production startup gate. Enable the check, generate a key (valid one year) or paste one, and Start — the service validates it before subscribing. With an invalid/expired key the start fails, which is exactly the production behaviour."/>
+
+                                <TextBlock Style="{StaticResource GuideH2}" Text="Devices"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="The device registry used by the routing rule: only IMEIs in this grid are 'registered'. Edit cells in place; use 'Add sample device' for a quick row; the phones column takes comma-separated numbers for SMS alerts. To test the unregistered path, publish with an IMEI that is not in the grid (or use the dedicated button in the publish panel)."/>
+
+                                <TextBlock Style="{StaticResource GuideH1}" Text="Publish a test message (right panel)"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="Sends one spec-valid message over real MQTT, as a turbine would. Model type 1–11 picks the tag set (11 = wind turbine WTS, 89 tags). Kind chooses telemetry or event. IMEI/Turbine/Status fill the envelope — the IMEI decides registered vs unregistered, and changing Status between publishes triggers the status-change event + SMS alert. Buttons:"/>
+                                <TextBlock Style="{StaticResource GuideBody}" Text="• Publish message — sends the generated payload; expect Telemetry (or Events) to increase."/>
+                                <TextBlock Style="{StaticResource GuideBody}" Text="• Unregistered IMEI — sends from IMEI 000000000000000; expect Unregistered to increase."/>
+                                <TextBlock Style="{StaticResource GuideBody}" Text="• Broken JSON — sends an unparseable payload; expect Dead-letter to increase."/>
+
+                                <TextBlock Style="{StaticResource GuideH2}" Text="Custom payload — your own data"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="Expand 'Custom payload' to type or paste any JSON and publish it exactly as written to the topic of the IMEI/Kind selected above. 'Fill with sample' seeds the editor with a valid payload for the chosen model type, which you can then modify — change values, rename or delete tags, alter the envelope — to see precisely how the service parses, routes or rejects data. This is how you test device output or format changes that are not covered by the built-in samples."/>
+
+                                <TextBlock Style="{StaticResource GuideH1}" Text="Performance / load test (right panel)"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="Publishes Devices × Messages-per-device telemetry messages through the full pipeline and measures end-to-end throughput. Devices are registered automatically for the test. 'Max msg/s' throttles the publish rate (0 = as fast as possible). The result box shows: how many were published and how fast; how many were fully processed (received → validated → routed → stored); the resulting throughput; and whether everything settled before the 30-second timeout. Use this after changing Pipeline values or to demonstrate capacity."/>
+
+                                <TextBlock Style="{StaticResource GuideH1}" Text="Live log (bottom right)"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="A running record of everything the service does: connections, stored messages, rejections with reasons, status changes, SMS alerts, and errors. It keeps the most recent 1000 lines; Clear empties the view. When a result surprises you, read the log first — rejections always include the exact validation error."/>
+
+                                <TextBlock Style="{StaticResource GuideH1}" Text="Where files are written"/>
+                                <TextBlock Style="{StaticResource GuideBody}"
+                                           Text="Relative to the .exe location, under the data directory (default 'data'): telemetry\ and events\ (File backend), unregistered\ (temp log for unknown IMEIs), dead-letter\ (rejected messages with reasons). Each file is JSON Lines — one message per line, readable in any text editor."/>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </GroupBox>
+
+            <!-- ===== Splitter ===== -->
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                          Background="Transparent" ShowsPreview="True"
+                          ToolTip="Drag to resize the two panels."/>
+
+            <!-- ===== Right: operations ===== -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*" MinHeight="120"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Publish -->
+                    <GroupBox Grid.Column="0" Header="Publish a test message" Margin="0,0,4,4">
+                        <StackPanel Margin="6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                    <TextBlock Text="Model type" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="PubTypeCombo"
+                                              ToolTip="Device model type 1–11. Chooses which tag set the generated payload contains (11 = wind turbine WTS with 89 tags)."/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                    <TextBlock Text="Kind" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="PubKindCombo"
+                                              ToolTip="Telemetry = periodic data message. Event = status-change message (stored as an event and alerted).">
+                                        <ComboBoxItem Content="Telemetry" IsSelected="True"/>
+                                        <ComboBoxItem Content="Event"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="IMEI" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="PubImeiBox" Text="865190017532907"
+                                     ToolTip="15-digit device identifier the message is sent as. If it is in the Devices list the message is stored; otherwise it goes to the unregistered log."/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                    <TextBlock Text="Turbine ID" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="PubTurbineBox" Text="V00001"
+                                             ToolTip="Turbine identifier placed in the payload."/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                    <TextBlock Text="Status" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="PubStatusBox" Text="Run"
+                                             ToolTip="Device status in the payload (e.g. Run, Stop, Error). Publish twice with different statuses to trigger the status-change event + SMS alert."/>
+                                </StackPanel>
+                            </Grid>
+                            <Button x:Name="PublishButton" Content="Publish message" Margin="0,12,0,0" Padding="10,4" Click="Publish_Click"
+                                    ToolTip="Sends one spec-valid message with the values above over real MQTT — exactly as a turbine would."/>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="Unregistered IMEI" Padding="10,4" Click="PublishUnregistered_Click"
+                                        ToolTip="Sends a valid message from IMEI 000000000000000 (not registered). Expect the Unregistered counter to increase — the spec's temp-log rule."/>
+                                <Button Content="Broken JSON" Padding="10,4" Margin="8,0,0,0" Click="PublishBroken_Click"
+                                        ToolTip="Sends an unparseable payload. Expect the Dead-letter counter to increase and the reason to appear in the log."/>
+                            </StackPanel>
+
+                            <Expander Header="Custom payload — type or paste your own JSON" Margin="0,12,0,0"
+                                      ToolTip="Publish arbitrary JSON of your own to test data or formats not covered by the generated samples.">
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock Style="{StaticResource HelpText}"
+                                               Text="Publishes exactly what you type to windops/devices/{IMEI}/{telemetry|events}, using the IMEI and Kind selected above. Use it to test values, tag changes, or a format the specification has not fixed yet."/>
+                                    <TextBox x:Name="CustomPayloadBox" Height="140" Margin="0,6,0,0"
+                                             AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
+                                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                             FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                             ToolTip="The exact JSON that will be published. Edit freely — invalid content is routed to the dead-letter log with the reason, which is often the point of the test."/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Button Content="Fill with sample" Padding="10,4" Click="FillSample_Click"
+                                                ToolTip="Fills the editor with a valid payload for the selected model type/kind, ready to modify."/>
+                                        <Button Content="Publish this JSON" Padding="10,4" Margin="8,0,0,0" Click="PublishCustom_Click"
+                                                ToolTip="Publishes the editor content unchanged. Watch the counters and log to see how the service handled it."/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- Load test -->
+                    <GroupBox Grid.Column="1" Header="Performance / load test" Margin="4,0,0,4">
+                        <StackPanel Margin="6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                    <TextBlock Text="Devices" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="LoadDevicesBox" Text="300"
+                                             ToolTip="How many simulated devices publish during the test. They are registered automatically."/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                    <TextBlock Text="Messages / device" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="LoadPerDeviceBox" Text="20"
+                                             ToolTip="Messages each simulated device sends. Total = devices × this."/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                    <TextBlock Text="Model type" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="LoadTypeCombo"
+                                              ToolTip="Model type of the generated messages (11 = largest payload, most realistic for turbines)."/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                    <TextBlock Text="Max msg/s (0 = unlimited)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="LoadRateBox" Text="0"
+                                             ToolTip="Throttle for the publish rate. 0 publishes as fast as possible to find the ceiling."/>
+                                </StackPanel>
+                            </Grid>
+                            <Button x:Name="RunLoadButton" Content="Run load test" Margin="0,12,0,0" Padding="10,4" Click="RunLoad_Click"
+                                    ToolTip="Publishes the full batch through the live pipeline and measures end-to-end throughput (receive → validate → route → store)."/>
+                            <Border BorderBrush="{x:Static SystemColors.ActiveBorderBrush}" BorderThickness="1"
+                                    Background="{x:Static SystemColors.WindowBrush}" Padding="8" Margin="0,10,0,0">
+                                <TextBlock x:Name="LoadResultText" FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Text="Start the service, then run a load test to see throughput."
+                                           ToolTip="Published = sent to the broker; Processed = fully stored; Throughput = end-to-end messages per second; Status shows whether all messages settled within 30 s."/>
+                            </Border>
+                        </StackPanel>
+                    </GroupBox>
+                </Grid>
+
+                <!-- Live log -->
+                <GroupBox Grid.Row="1" Header="Live log" Margin="0,4,0,0">
+                    <DockPanel Margin="4">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,4">
+                            <Button Content="Clear" Padding="10,3" Click="ClearLog_Click"
+                                    ToolTip="Empties the log view (files on disk are not affected)."/>
+                        </StackPanel>
+                        <TextBox x:Name="LogBox" IsReadOnly="True"
+                                 FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                 TextWrapping="NoWrap"
+                                 ToolTip="Everything the service does, newest at the bottom: connections, stored messages, rejections with reasons, status changes, SMS alerts, errors. Keeps the last 1000 lines."/>
+                    </DockPanel>
+                </GroupBox>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

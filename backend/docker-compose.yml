@@ -2,6 +2,7 @@ services:
   timescaledb:
     image: timescale/timescaledb:latest-pg16
     container_name: windops-timescaledb
+    restart: unless-stopped
     environment:
       POSTGRES_USER: windops
       POSTGRES_PASSWORD: windops_secret
@@ -19,6 +20,7 @@ services:
   emqx:
     image: emqx/emqx:5.8.6
     container_name: windops-emqx
+    restart: unless-stopped
     ports:
       - "1883:1883"
       - "8883:8883"
@@ -27,6 +29,7 @@ services:
       EMQX_ALLOW_ANONYMOUS: "false"
     volumes:
       - windops_emqx:/opt/emqx/data
+      - ../deploy/linux/certs:/opt/emqx/etc/certs:ro
 
 volumes:
   windops_pgdata:

@@ -1,8 +1,9 @@
 # MQTT Connection Sheet — Chennai WindOps (Firmware Handover)
 
-**Server:** `103.38.50.83` (Versatile-SRV1)  
-**Date:** 2026-07-08  
-**Stage:** Phase 1 pilot — **ready for device push testing**  
+**MQTT server:** `103.38.50.172` (versatile-lnxsrv1 — Linux)  
+**Legacy TCP server:** `103.38.50.83` (Versatile-SRV1 — Windows, 8888/8881 only)  
+**Date:** 2026-07-14  
+**Stage:** Phase 1 pilot — **ready for secure MQTT device testing**  
 **Spec:** `Attachment/MQTT_Type11_Specification.md` (model_type=11, project_version=WTS)
 
 ---
@@ -11,8 +12,8 @@
 
 | Environment | Host | Port | TLS | Use |
 |-------------|------|------|-----|-----|
-| **Production (preferred)** | `103.38.50.83` | **8883** | **Yes** | Field devices |
-| **Lab / pilot only** | `103.38.50.83` | **1883** | No | Internal testing only |
+| **Production (field devices)** | `103.38.50.172` | **8883** | **Yes** | MQTT firmware after TCP upgrade |
+| **Lab / internal only** | `103.38.50.172` | **1883** | No | Server-side testing only — not open on public firewall |
 
 | Setting | Value |
 |---------|-------|
@@ -22,6 +23,8 @@
 | Keep alive | **60** seconds |
 | Clean session | `true` |
 
+> **Note:** Legacy TCP devices on port **8888/8881** remain on `103.38.50.83` until MQTT firmware is deployed. Port 8883 requires MQTT+TLS — not a TCP port replacement.
+
 ---
 
 ## 2. TLS (port 8883)
@@ -29,17 +32,17 @@
 | Item | Value |
 |------|-------|
 | TLS versions | TLS 1.2, TLS 1.3 |
-| Server certificate | EMQX pilot certificate (self-signed) |
-| CA file for device | `Attachment/mqtt-ca-cacert.pem` |
-| Certificate verify | Devices must trust the supplied CA, **or** disable verify for lab only |
+| Server certificate | EMQX pilot certificate (self-signed, CN=`windops-mqtt`) |
+| CA file for device | `deploy/linux/certs/cacert.pem` (copy to `Attachment/mqtt-ca-cacert.pem` for handover) |
+| Certificate verify | Devices must trust the supplied CA; for pilot, hostname verify may be disabled (cert CN is not the IP) |
 
-> **Note:** A commercial/Let's Encrypt certificate for production hostname will replace the pilot self-signed cert before full fleet rollout.
+> **Note:** Replace with CA-signed or Let's Encrypt certificate before full fleet rollout.
 
 ---
 
 ## 3. Authentication
 
-Authentication is **enabled** on both 1883 and 8883.
+Authentication is **enabled** on both 1883 and 8883. Anonymous connections are **disabled**.
 
 | Role | Username format | Password |
 |------|-----------------|----------|
@@ -109,15 +112,15 @@ Every telemetry message must include:
   "device_id": "869988016655389",
   "turbine_id": "SAN 01",
   "timestamp": {
-    "utc": "2026-07-08T02:30:00Z",
-    "device_date": "08.07.2026",
-    "device_time": "08:00:00"
+    "utc": "2026-07-14T10:15:00Z",
+    "device_date": "14.07.2026",
+    "device_time": "15:45:00"
   },
   "tags": { }
 }
 ```
 
-Full field list: see `Attachment/MQTT_Type11_Specification.md`.
+Full field list (all 89 tags): see `Attachment/MQTT_Type11_Specification.md`.
 
 ---
 
@@ -126,12 +129,12 @@ Full field list: see `Attachment/MQTT_Type11_Specification.md`.
 Within **10 seconds** of publishing, the server should show updated data:
 
 ```http
-GET http://103.38.50.83:3001/api/turbines
+GET http://103.38.50.172:3001/api/turbines
 ```
 
 Check `last_seen_at` and `status` for your IMEI.
 
-Dashboard: `http://103.38.50.83:8080/` (login: `operator.demo`)
+Dashboard: `http://103.38.50.172:4173`
 
 ---
 
@@ -140,11 +143,11 @@ Dashboard: `http://103.38.50.83:8080/` (login: `operator.demo`)
 | Role | Action |
 |------|--------|
 | **Firmware** | Implement per `MQTT_Type11_Specification.md`; test with SAN 01 credentials above |
-| **Ops** | EMQX dashboard: `http://103.38.50.83:18083` (admin: `windopsadmin`) |
+| **Ops** | EMQX dashboard: `http://127.0.0.1:18083` on server (localhost only; admin credentials on request) |
 | **Dev** | Re-run `node backend/scripts/setup-emqx-auth.mjs` to add more device users |
 
 ---
 
 ## 9. Legacy TCP (existing fleet — do not change yet)
 
-Most installed devices still use **TCP 8888/8881**, not MQTT. MQTT cutover is per-device after firmware update.
+Most installed devices still use **TCP 8888/8881** on `103.38.50.83`, not MQTT. MQTT cutover is per-device after firmware upgrade to MQTT+TLS on `103.38.50.172:8883`.

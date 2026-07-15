@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>WindOps.MqttService.TestConsole</RootNamespace>
+    <AssemblyName>WindOps.TestConsole</AssemblyName>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- Self-contained single-file publish is done from the CLI (see publish-testconsole.ps1).
+         This flag lets a self-contained publish reference the worker/simulator exe projects. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="MQTTnet" Version="4.3.7.1207" />
+    <PackageReference Include="MQTTnet.Extensions.ManagedClient" Version="4.3.7.1207" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WindOps.MqttService.Domain\WindOps.MqttService.Domain.csproj" />
+    <ProjectReference Include="..\WindOps.MqttService.Ingestion\WindOps.MqttService.Ingestion.csproj" />
+    <ProjectReference Include="..\WindOps.MqttService.Simulator\WindOps.MqttService.Simulator.csproj" />
+  </ItemGroup>
+
+</Project>

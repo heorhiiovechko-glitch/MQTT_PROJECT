@@ -1,0 +1,26 @@
+[Unit]
+Description=WindOps MQTT Backend (ingestion + REST API)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=windops
+Group=windops
+WorkingDirectory=/opt/windops/backend
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist/index.js
+Restart=on-failure
+RestartSec=10
+StandardOutput=append:/opt/windops/backend/logs/backend.out.log
+StandardError=append:/opt/windops/backend/logs/backend.err.log
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/windops/backend/logs /opt/windops/backend/data
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

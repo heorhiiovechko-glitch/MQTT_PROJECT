@@ -63,6 +63,10 @@ async function ensureAuthenticator(token) {
       backend: "built_in_database",
       enable: true,
       user_id_type: "username",
+      password_hash_algorithm: {
+        name: "sha256",
+        salt_position: "suffix",
+      },
     });
     console.log("[emqx] created built_in_database authenticator");
   } else {
