@@ -78,8 +78,18 @@ New-Item -ItemType Directory -Force -Path $ReleaseRoot | Out-Null
 
 Publish-Folder (Join-Path $SetupDir "commands") (Join-Path $ReleaseRoot "commands") "commands"
 Publish-Folder (Join-Path $SetupDir "database") (Join-Path $ReleaseRoot "database") "database"
-Copy-Item (Join-Path $SetupDir "INSTALLATION_GUIDE.md") (Join-Path $ReleaseRoot "INSTALLATION_GUIDE.md") -Force
-Write-Host "Published INSTALLATION_GUIDE.md" -ForegroundColor Green
+foreach ($doc in @("README.md", "INSTALLATION_GUIDE.md", "MIGRATION_GUIDE.md")) {
+    $src = Join-Path $SetupDir $doc
+    if (Test-Path $src) {
+        Copy-Item $src (Join-Path $ReleaseRoot $doc) -Force
+        Write-Host "Published $doc" -ForegroundColor Green
+    }
+}
+$docx = Join-Path $SetupDir "INSTALLATION_GUIDE.docx"
+if (Test-Path $docx) {
+    Copy-Item $docx (Join-Path $ReleaseRoot "INSTALLATION_GUIDE.docx") -Force
+    Write-Host "Published INSTALLATION_GUIDE.docx" -ForegroundColor Green
+}
 
 Write-Host "`n=== Packaging payloads ===" -ForegroundColor Cyan
 New-PayloadPackage "File_8888" (Join-Path $BuildRoot "8888") @"
@@ -118,9 +128,13 @@ if ($Zip) {
         $sizeMb = [math]::Round((Get-Item $zipPath).Length / 1MB, 1)
         Write-Host "Created $zipPath ($sizeMb MB)" -ForegroundColor Green
     }
-    $guideZip = Join-Path $ReleaseRoot "INSTALLATION_GUIDE.zip"
-    if (Test-Path (Join-Path $ReleaseRoot "INSTALLATION_GUIDE.md")) {
-        Compress-Archive -Path (Join-Path $ReleaseRoot "INSTALLATION_GUIDE.md") -DestinationPath $guideZip -Force
+    foreach ($guide in @("INSTALLATION_GUIDE.md", "MIGRATION_GUIDE.md", "README.md")) {
+        $guidePath = Join-Path $ReleaseRoot $guide
+        if (Test-Path $guidePath) {
+            $guideZip = Join-Path $ReleaseRoot ($guide -replace '\.md$','.zip')
+            Compress-Archive -Path $guidePath -DestinationPath $guideZip -Force
+            Write-Host "Created $guideZip" -ForegroundColor Green
+        }
     }
     if (Test-Path (Join-Path $ReleaseRoot "INSTALLATION_PROCEDURE.md")) {
         Remove-Item (Join-Path $ReleaseRoot "INSTALLATION_PROCEDURE.md") -Force

@@ -22,6 +22,11 @@ const DEVICES = [
     name: "SAN 07",
     password: process.env.MQTT_DEVICE_SAN07_PASSWORD ?? "WindOps_SAN07_2026!",
   },
+  {
+    imei: "864524073880308",
+    name: "PRA01",
+    password: process.env.MQTT_DEVICE_PRA01_PASSWORD ?? "WindOps_PRA01_2026!",
+  },
 ];
 
 async function login() {

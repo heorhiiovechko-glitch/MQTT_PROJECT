@@ -18,8 +18,8 @@ import {
   lineChartDefaults,
 } from "@/lib/chartTheme";
 import { RangeControls } from "@/components/RangeControls";
-import { useState } from "react";
-import { type RangeId, RANGES, useFleetSeries } from "@/lib/data";
+import { useState, useMemo } from "react";
+import { type RangeId, RANGES, useFleetSeries, useTurbineSeries } from "@/lib/data";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
 import AirRoundedIcon from "@mui/icons-material/AirRounded";
@@ -38,7 +38,7 @@ import {
   useAlarms,
   useMaintenance,
 } from "@/lib/data";
-import { useMemo } from "react";
+import { hasWindopsApi } from "@/lib/windops-api";
 
 export const Route = createFileRoute("/turbines/$turbineId")({
   head: () => ({ meta: [{ title: "Turbine — Chennai WindOps" }] }),
@@ -110,9 +110,9 @@ function TurbineDetailPage() {
   );
 
   const [range, setRange] = useState<RangeId>("24h");
-  // Drive the chart from the same fleet-series engine the overview uses,
-  // scaled to this turbine's current output so the chart tracks live data.
-  const series = useFleetSeries(turbine ? turbine.power_mw || 2.5 : 2.5, range);
+  const syntheticSeries = useFleetSeries(turbine ? turbine.power_mw || 0 : 0, range);
+  const liveSeries = useTurbineSeries(id, range, turbine?.power_mw ?? 0);
+  const series = hasWindopsApi() ? liveSeries : syntheticSeries;
 
   if (isLoading) {
     return <LinearProgress />;

@@ -79,6 +79,87 @@ function Get-MySqlExe {
     return $null
 }
 
+function Get-MySqlDumpExe {
+    $mysql = Get-MySqlExe
+    if ($mysql) {
+        $dump = Join-Path (Split-Path $mysql -Parent) "mysqldump.exe"
+        if (Test-Path $dump) { return $dump }
+    }
+    foreach ($path in @(
+        "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe",
+        "C:\Program Files\MySQL\MySQL Server 5.7\bin\mysqldump.exe"
+    )) {
+        if (Test-Path $path) { return $path }
+    }
+    return $null
+}
+
+function Get-CustomerDatabaseNames {
+    param(
+        [string]$SqlMasterDb = "va_master",
+        [string]$User = "root",
+        [string]$Password = "",
+        [switch]$PromptForPassword
+    )
+    $names = @()
+    try {
+        $rows = @(Invoke-MySql -Query "SELECT DISTINCT db_name FROM $SqlMasterDb.device_register WHERE db_name IS NOT NULL AND db_name <> '' AND db_name <> '$SqlMasterDb';" `
+            -User $User -Password $Password -PromptForPassword:$PromptForPassword)
+        foreach ($row in $rows) {
+            $n = "$row".Trim()
+            if ($n -and $names -notcontains $n) { $names += $n }
+        }
+    } catch { }
+
+    if ($names.Count -eq 0) {
+        try {
+            $rows = @(Invoke-MySql -Query "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME LIKE 'va\\_%' AND SCHEMA_NAME <> '$SqlMasterDb' ORDER BY SCHEMA_NAME;" `
+                -User $User -Password $Password -PromptForPassword:$PromptForPassword)
+            foreach ($row in $rows) {
+                $n = "$row".Trim()
+                if ($n -and $names -notcontains $n) { $names += $n }
+            }
+        } catch { }
+    }
+    return $names
+}
+
+function Export-MySqlDatabase {
+    param(
+        [Parameter(Mandatory)][string]$Database,
+        [Parameter(Mandatory)][string]$OutFile,
+        [string]$User = "root",
+        [string]$Password = "",
+        [switch]$PromptForPassword
+    )
+    $dump = Get-MySqlDumpExe
+    if (-not $dump) { throw "mysqldump.exe not found. Install MySQL 8.0 first." }
+
+    $outDir = Split-Path $OutFile -Parent
+    if ($outDir -and -not (Test-Path $outDir)) {
+        New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+    }
+
+    $args = @("-u", $User, "--single-transaction", "--routines", "--triggers", "--set-gtid-purged=OFF", "--databases", $Database)
+    if ($PromptForPassword) {
+        $args += "-p"
+    } elseif ($Password) {
+        $args += "-p$Password"
+    }
+
+    $prev = $env:MYSQL_PWD
+    if ($Password -and -not $PromptForPassword) { $env:MYSQL_PWD = $Password }
+    try {
+        & $dump @args | Set-Content -LiteralPath $OutFile -Encoding UTF8
+        if ($LASTEXITCODE -ne 0) { throw "mysqldump failed for $Database (exit $LASTEXITCODE)" }
+        if (-not (Test-Path $OutFile) -or (Get-Item -LiteralPath $OutFile).Length -lt 1024) {
+            throw "Export of $Database looks empty (< 1 KB). Check MySQL credentials and database name."
+        }
+    } finally {
+        if ($null -ne $prev) { $env:MYSQL_PWD = $prev } else { Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue }
+    }
+}
+
 function Get-MySqlScalar {
     param([Parameter(Mandatory)][string]$Query, [string]$Database = "", [string]$User = "root", [string]$Password = "", [switch]$PromptForPassword)
     $rows = @(Invoke-MySql -Query $Query -Database $Database -User $User -Password $Password -PromptForPassword:$PromptForPassword)

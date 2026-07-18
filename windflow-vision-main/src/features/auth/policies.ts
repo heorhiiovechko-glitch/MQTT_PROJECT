@@ -34,6 +34,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlyArray<Permission>> = {
     "command.approve",
     "command.execute.approved",
     "access.approve.operational",
+    "device.register",
   ],
   ENGINEER: [
     "telemetry.read",
@@ -41,6 +42,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlyArray<Permission>> = {
     "engineering.read",
     "setpoint.change.request",
     "configuration.change.request",
+    "device.register",
     "report.read",
   ],
   IDENTITY_ADMIN: [
@@ -51,6 +53,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlyArray<Permission>> = {
     "authenticator.read",
     "authenticator.revoke",
     "role.assignment.request",
+    "device.register",
   ],
   SECURITY_ADMIN: [
     "session.read",

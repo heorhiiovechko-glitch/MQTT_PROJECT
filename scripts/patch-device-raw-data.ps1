@@ -11,7 +11,7 @@ if (empty($_COOKIE[$Cook_Name])) {
 
 $allowedTypes = array('1', '2');
 if (!in_array((string)$User_Type_ID, $allowedTypes, true)) {
-    header("Location: channel1.php");
+    header("Location: dashboard.php");
     exit;
 }
 
@@ -129,7 +129,7 @@ body{font-family:'Roboto',sans-serif;background:var(--muted);margin:0;color:#111
         </div>
         <div class="hero-actions">
             <a class="btn btn-secondary" href="database_management.php"><i class="fa-solid fa-database"></i> Database Management</a>
-            <a class="btn btn-primary" href="channel1.php"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+            <a class="btn btn-primary" href="dashboard.php"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
         </div>
     </div>
 

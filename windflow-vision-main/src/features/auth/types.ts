@@ -28,6 +28,7 @@ export type Permission =
   | "engineering.read"
   | "setpoint.change.request"
   | "configuration.change.request"
+  | "device.register"
   | "user.read"
   | "user.create"
   | "user.suspend"

@@ -21,7 +21,7 @@ export const config = {
   telemetryFlushMs: Number(process.env.TELEMETRY_FLUSH_MS ?? 1000),
   sqlRootUrl: process.env.SQL_ROOT_URL ?? "",
   scadaCustomerDb: process.env.SCADA_CUSTOMER_DB ?? "va_sangeeth",
-  commandMode: (process.env.COMMAND_MODE ?? "both") as "tcp" | "mqtt" | "both",
+  commandMode: (process.env.COMMAND_MODE ?? "mqtt") as "tcp" | "mqtt" | "both",
   smsEnabled: process.env.SMS_ENABLED === "true",
   smsApiUrl: process.env.SMS_API_URL ?? "",
   smsApiKey: process.env.SMS_API_KEY ?? "",
@@ -31,4 +31,7 @@ export const config = {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean),
+  emqxApiUrl: process.env.EMQX_API_URL ?? "",
+  emqxAdminUser: process.env.EMQX_ADMIN_USER ?? "",
+  emqxAdminPass: process.env.EMQX_ADMIN_PASS ?? "",
 };

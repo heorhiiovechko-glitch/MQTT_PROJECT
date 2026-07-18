@@ -130,4 +130,4 @@ if ($Start) {
 
 Write-Host "`nFile_5000 INSTALL COMPLETE" -ForegroundColor Green
 Write-Host "Dashboard: http://<server-ip>:$Port/index.php" -ForegroundColor Cyan
-Write-Host "Channel view: http://<server-ip>:$Port/channel1.php" -ForegroundColor Cyan
+Write-Host "Channel view: http://<server-ip>:$Port/dashboard.php" -ForegroundColor Cyan

@@ -45,6 +45,10 @@ Then install:
 | `Import-VaMaster.ps1` | Advanced: import va_master directly |
 | `Import-CustomerDb.ps1` | Import va_muthu etc. |
 | `Create-ScadaDbUser.ps1` | Create/reset MySQL user |
+| `Export-ScadaDeployment.ps1` | **Old server:** export DB package for migration |
+| `Deploy-FromExport.ps1` | **New server:** import package + install |
+
+**Migrating old server → new server?** See **`..\MIGRATION_GUIDE.md`**.
 
 Payloads: `..\File_8888\payload`, `..\File_8881\payload`, `..\File_5000\payload`  
 SQL scripts: `..\database\`

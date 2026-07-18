@@ -85,6 +85,8 @@ ensure_certs() {
     -days 3650 -nodes \
     -subj "/CN=windops-mqtt/O=WindOps/C=IN"
   cp "$CERTS_DIR/cert.pem" "$CERTS_DIR/cacert.pem"
+  chmod 755 "$CERTS_DIR"
+  chmod 644 "$CERTS_DIR/cert.pem" "$CERTS_DIR/cacert.pem" "$CERTS_DIR/key.pem"
   log "Certs written to $CERTS_DIR"
   warn "Replace with CA-signed cert before full fleet rollout."
 }
@@ -149,6 +151,20 @@ setup_backend() {
 
   # Always use PostgreSQL on Linux Docker deploy (fix uploaded Windows .env too)
   sed -i 's|^DATABASE_URL=.*|DATABASE_URL=postgresql://windops:windops_secret@127.0.0.1:5432/windops|' .env
+  sed -i '/^SQL_ROOT_URL=/d' .env
+  sed -i '/^SCADA_CUSTOMER_DB=/d' .env
+  if grep -q '^COMMAND_MODE=' .env; then
+    sed -i 's|^COMMAND_MODE=.*|COMMAND_MODE=mqtt|' .env
+  else
+    echo 'COMMAND_MODE=mqtt' >> .env
+  fi
+  if ! grep -q '^EMQX_API_URL=' .env; then
+    cat >> .env <<'EOF'
+EMQX_API_URL=http://127.0.0.1:18083
+EMQX_ADMIN_USER=admin
+EMQX_ADMIN_PASS="WindOps#Admin2026"
+EOF
+  fi
   if command -v dos2unix &>/dev/null; then
     dos2unix .env 2>/dev/null || true
   else

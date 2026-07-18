@@ -1,0 +1,8 @@
+{
+  "sqlServer": "localhost",
+  "sqlPort": "3306",
+  "sqlMasterDb": "va_master",
+  "sqlUser": "chennai_scada_app",
+  "sqlPass": "ChennaiSCADA_App_2026",
+  "mode": "existing"
+}

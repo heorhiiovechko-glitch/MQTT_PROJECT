@@ -60,7 +60,7 @@ Write-Host "Gogreen cookie: $(if ($ggCookie) { $ggCookie.Substring(0, [Math]::Mi
 Write-Host ""
 
 $rootPages = @(
-    @{ Label = 'channel1 (landing)'; Path = '/channel1.php' },
+    @{ Label = 'channel1 (landing)'; Path = '/dashboard.php' },
     @{ Label = 'channel1_tableview'; Path = '/channel1_tableview.php' },
     @{ Label = 'Change_Password (root)'; Path = '/Change_Password.php' }
 )
@@ -99,9 +99,9 @@ $ggResults | Format-Table Page, Status, Size, Issue -AutoSize
 
 # Count devices admin should see on channel1
 Write-Host '=== DATA ACCURACY CHECKS ===' -ForegroundColor Cyan
-$ch = Test-Page -Url ($base + '/channel1.php') -Cookie $rootCookie -Label 'channel1'
+$ch = Test-Page -Url ($base + '/dashboard.php') -Cookie $rootCookie -Label 'channel1'
 $devCount = if ($ch.Size -gt 0) {
-    $r2 = Invoke-WebRequest -Uri ($base + '/channel1.php') -Headers @{ Cookie = $rootCookie } -UseBasicParsing
+    $r2 = Invoke-WebRequest -Uri ($base + '/dashboard.php') -Headers @{ Cookie = $rootCookie } -UseBasicParsing
     if ($r2.Content -match '/\s*(\d+)\s*</span>\s*$|/(\d+)</span>') { $matches[1] } else { '?' }
 } else { 'n/a' }
 Write-Host "  channel1 device count shown: $devCount (expected 0 for User_Type_ID=1)"

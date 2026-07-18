@@ -43,5 +43,5 @@ $code = (curl.exe -s -o NUL -w '%{http_code}' "http://127.0.0.1:$Port/")
 Write-Host "Local health check http://127.0.0.1:$Port/ -> HTTP $code" -ForegroundColor $(if ($code -eq '200') { 'Green' } else { 'Red' })
 Write-Host "`nExternal URL: http://103.38.50.83:$Port/" -ForegroundColor Cyan
 Write-Host "Login: http://103.38.50.83:$Port/index.php" -ForegroundColor Cyan
-Write-Host "Dashboard: http://103.38.50.83:$Port/channel1.php" -ForegroundColor Cyan
+Write-Host "Dashboard: http://103.38.50.83:$Port/dashboard.php" -ForegroundColor Cyan
 Write-Host "Database mgmt: http://103.38.50.83:$Port/database_management.php" -ForegroundColor Cyan

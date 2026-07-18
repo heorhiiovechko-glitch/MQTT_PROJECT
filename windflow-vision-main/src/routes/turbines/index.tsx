@@ -1,60 +1,101 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
+  Alert,
+  Box,
+  Button,
   Card,
   CardContent,
   Chip,
-  Stack,
-  Typography,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
   LinearProgress,
-  Box,
+  Stack,
+  Tooltip,
+  Typography,
 } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import { useMemo } from "react";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/PageHeader";
-import { enrichTurbine, useTurbines, type EnrichedTurbine } from "@/lib/data";
+import { DeviceFormDialog } from "@/components/DeviceFormDialog";
+import { RegisterDeviceButton } from "@/components/RegisterDeviceDialog";
+import { useTurbines, type Turbine } from "@/lib/data";
 import { turbineChipColor } from "@/lib/status";
 import { useRegion } from "@/contexts/RegionContext";
 import { RegionSelector } from "@/components/RegionSelector";
+import { useAuth } from "@/contexts/AuthContext";
+import { userHasPermission } from "@/features/auth/policies";
+import { hasWindopsApi, windopsApi } from "@/lib/windops-api";
 
 export const Route = createFileRoute("/turbines/")({
   head: () => ({ meta: [{ title: "Turbines — Chennai WindOps" }] }),
   component: TurbinesPage,
 });
 
-function performanceColor(pct: number): string {
-  if (pct >= 90) return "#16A34A";
-  if (pct >= 70) return "#D97706";
-  return "#DC2626";
+function formatLastSeen(value?: string | null): string {
+  if (!value) return "Never";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleString();
+}
+
+function registryChip(registered?: boolean) {
+  if (registered === undefined) return "—";
+  return registered ? "Yes" : "No";
 }
 
 function TurbinesPage() {
   const { data: turbines = [], isLoading } = useTurbines();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
   const { region, filterTurbines } = useRegion();
+  const liveApi = hasWindopsApi();
+  const canManage = liveApi && user !== null && userHasPermission(user, "device.register");
 
-  // Filter the grid down to the currently-selected region so the device count
-  // matches the headline stats on the overview / energy / performance pages.
-  const regionTurbines = useMemo(
-    () => filterTurbines(turbines),
-    [filterTurbines, turbines],
-  );
+  const [editTarget, setEditTarget] = useState<Turbine | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Turbine | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
-  const rows = useMemo<EnrichedTurbine[]>(
-    () => regionTurbines.map((t) => enrichTurbine(t)),
-    [regionTurbines],
-  );
+  const regionTurbines = useMemo(() => filterTurbines(turbines), [filterTurbines, turbines]);
 
-  const columns: GridColDef[] = [
-    { field: "device", headerName: "Device", width: 110 },
-    { field: "htsc", headerName: "HTSC", width: 72 },
-    { field: "location", headerName: "Location", width: 90 },
-    { field: "feeder", headerName: "Feeder", width: 80 },
-    { field: "date", headerName: "Date", width: 90 },
-    { field: "time", headerName: "Time", width: 62 },
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: ["turbines"] });
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await windopsApi.deleteTurbine(deleteTarget.id);
+      setDeleteTarget(null);
+      refresh();
+    } catch (e) {
+      setDeleteError(e instanceof Error ? e.message : "Delete failed");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  const columns: GridColDef<Turbine>[] = [
+    { field: "name", headerName: "Device", width: 110 },
+    { field: "imei", headerName: "IMEI", width: 150, valueFormatter: (v) => (v ? String(v) : "—") },
     {
-      field: "status",
-      headerName: "Status",
-      width: 100,
+      field: "model_type",
+      headerName: "Type",
+      width: 72,
+      valueFormatter: (v) => (v != null ? String(v) : "—"),
+    },
+    {
+      field: "live_status",
+      headerName: "Connected",
+      width: 110,
+      valueGetter: (_, row) => row.live_status ?? row.status,
       renderCell: (p) => (
         <Chip
           size="small"
@@ -66,92 +107,103 @@ function TurbinesPage() {
       ),
     },
     {
-      field: "wind_ms",
+      field: "emqx_registered",
+      headerName: "EMQX",
+      width: 80,
+      renderCell: (p) => (
+        <Chip
+          size="small"
+          label={registryChip(p.value as boolean | undefined)}
+          color={p.value ? "success" : "default"}
+          variant="outlined"
+        />
+      ),
+    },
+    {
+      field: "last_seen_at",
+      headerName: "Last seen",
+      width: 160,
+      valueFormatter: (v) => formatLastSeen(v as string | null),
+    },
+    {
+      field: "wind_speed",
       headerName: "Wind (m/s)",
       width: 88,
       type: "number",
-      valueFormatter: (v: unknown) =>
-        typeof v === "number" ? v.toFixed(1) : String(v ?? ""),
+      valueFormatter: (v: unknown) => (typeof v === "number" ? v.toFixed(1) : "0.0"),
     },
     {
-      field: "power_kw",
+      field: "power_mw",
       headerName: "Power (kW)",
       width: 95,
       type: "number",
-      valueFormatter: (v: unknown) =>
-        typeof v === "number" ? v.toLocaleString("en-US") : String(v ?? ""),
+      valueGetter: (_, row) => Math.round((row.power_mw ?? 0) * 1000),
+      valueFormatter: (v: unknown) => (typeof v === "number" ? v.toLocaleString("en-US") : "0"),
     },
     {
-      field: "gad_kwh",
-      headerName: "GAD (kWh)",
+      field: "raw_status",
+      headerName: "Tag status",
       width: 100,
-      type: "number",
-      valueFormatter: (v: unknown) =>
-        typeof v === "number" ? v.toLocaleString("en-US") : String(v ?? ""),
+      valueFormatter: (v) => (v ? String(v) : "—"),
     },
-    {
-      field: "performance_pct",
-      headerName: "Performance (%)",
-      width: 140,
-      type: "number",
-      renderCell: (p) => {
-        const pct = (p.value as number) ?? 0;
-        return (
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{ alignItems: "center", width: "100%" }}
-          >
-            <Box
-              sx={{
-                flex: 1,
-                height: 4,
-                borderRadius: 4,
-                background: (t) =>
-                  t.palette.mode === "dark"
-                    ? "rgba(226,232,240,0.08)"
-                    : "rgba(15,23,42,0.06)",
-                overflow: "hidden",
-              }}
-            >
-              <Box
-                sx={{
-                  height: "100%",
-                  width: `${Math.min(100, Math.max(0, pct))}%`,
-                  background: performanceColor(pct),
-                }}
-              />
-            </Box>
-            <Typography
-              variant="caption"
-              sx={{
-                fontWeight: 600,
-                minWidth: 36,
-                textAlign: "right",
-                color: performanceColor(pct),
-              }}
-            >
-              {pct}%
-            </Typography>
-          </Stack>
-        );
-      },
-    },
+    ...(canManage
+      ? [
+          {
+            field: "actions",
+            headerName: "",
+            width: 96,
+            sortable: false,
+            filterable: false,
+            disableColumnMenu: true,
+            renderCell: (p) => (
+              <Stack direction="row" spacing={0.25} onClick={(e) => e.stopPropagation()}>
+                <Tooltip title="Edit device">
+                  <IconButton size="small" onClick={() => setEditTarget(p.row)}>
+                    <EditRoundedIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title="Delete device">
+                  <IconButton size="small" color="error" onClick={() => setDeleteTarget(p.row)}>
+                    <DeleteOutlineRoundedIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Stack>
+            ),
+          } as GridColDef<Turbine>,
+        ]
+      : []),
   ];
 
   return (
     <>
       <PageHeader
         title="Turbines"
-        subtitle={`${region?.name ?? "All regions"} · ${rows.length} devices · click a row for detail`}
-        actions={<RegionSelector />}
+        subtitle={
+          liveApi
+            ? `${region?.name ?? "All regions"} · ${regionTurbines.length} devices · Connected = live MQTT session`
+            : `${region?.name ?? "All regions"} · demo data`
+        }
+        actions={
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+            {canManage && <RegisterDeviceButton onRegistered={refresh} />}
+            <RegionSelector />
+          </Stack>
+        }
       />
+
+      {liveApi && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Online/Connected shows a live MQTT session on EMQX. Last seen and telemetry values are the last
+          recorded data from the device.
+        </Alert>
+      )}
+
       <Card>
         <CardContent>
           {isLoading && <LinearProgress sx={{ mb: 2 }} />}
           <Box sx={{ width: "100%", height: 640 }}>
             <DataGrid
-              rows={rows}
+              rows={regionTurbines}
               columns={columns}
               disableRowSelectionOnClick
               density="compact"
@@ -167,21 +219,47 @@ function TurbinesPage() {
                 border: 0,
                 fontSize: 12.5,
                 "& .MuiDataGrid-row": { cursor: "pointer" },
-                "& .MuiDataGrid-columnHeaders": {
-                  background: "transparent",
-                  fontWeight: 600,
-                },
-                "& .MuiDataGrid-columnHeader, & .MuiDataGrid-cell": {
-                  px: 0.75,
-                },
-                "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
-                  outline: "none",
-                },
+                "& .MuiDataGrid-columnHeaders": { background: "transparent", fontWeight: 600 },
+                "& .MuiDataGrid-columnHeader, & .MuiDataGrid-cell": { px: 0.75 },
+                "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": { outline: "none" },
               }}
             />
           </Box>
         </CardContent>
       </Card>
+
+      <DeviceFormDialog
+        open={editTarget !== null}
+        mode="edit"
+        turbine={editTarget}
+        onClose={() => setEditTarget(null)}
+        onSaved={() => {
+          setEditTarget(null);
+          refresh();
+        }}
+      />
+
+      <Dialog open={deleteTarget !== null} onClose={() => !deleting && setDeleteTarget(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>Delete device</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ mb: 1 }}>
+            Remove <strong>{deleteTarget?.name}</strong> ({deleteTarget?.imei}) from WindOps database and EMQX?
+          </Typography>
+          {deleteError && (
+            <Typography variant="body2" color="error">
+              {deleteError}
+            </Typography>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteTarget(null)} disabled={deleting}>
+            Cancel
+          </Button>
+          <Button color="error" variant="contained" onClick={() => void confirmDelete()} disabled={deleting}>
+            {deleting ? "Deleting…" : "Delete"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

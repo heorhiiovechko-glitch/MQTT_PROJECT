@@ -7,6 +7,8 @@ If the server is **new/empty**, follow **Path B**.
 
 > **Important:** Never import a database backup on a server that already has live data unless you intentionally want to **delete all existing data**. The install scripts now block accidental deletion by default.
 
+**Migrating from an old server to a new server?** See **`MIGRATION_GUIDE.md`** — export on the old server, deploy on the new server.
+
 ---
 
 ## What you are installing

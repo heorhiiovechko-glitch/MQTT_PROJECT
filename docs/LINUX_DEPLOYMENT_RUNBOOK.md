@@ -207,11 +207,8 @@ API_PORT=3001
 UNREGISTERED_LOG_PATH=./logs/unregistered_devices.log
 TELEMETRY_FLUSH_MS=1000
 
-# Phase C — TCP commands via legacy Windows MySQL (if bridging)
-# Point at the Windows server's MySQL IP, not localhost
-SQL_ROOT_URL=mysql://chennai_scada_app:PASSWORD@<windows-server-ip>:3306/va_master
-SCADA_CUSTOMER_DB=va_sangeeth
-COMMAND_MODE=both
+# Device commands — MQTT downlink only (no legacy SCADA on this server)
+COMMAND_MODE=mqtt
 
 SMS_ENABLED=false
 ```
@@ -439,8 +436,7 @@ If moving from the existing Windows server (`103.38.50.83`):
 2. **Deploy Linux stack** per this runbook.
 3. **Update firmware connection sheet** — change broker host IP to new Linux server.
 4. **Keep Windows running** for legacy TCP devices until all 300 are on MQTT firmware.
-5. **Point `SQL_ROOT_URL`** at Windows MySQL IP if TCP command bridge is still needed.
-6. **DNS cutover** — assign production hostname to Linux server; update TLS cert.
+5. **DNS cutover** — assign production hostname to Linux server; update TLS cert.
 
 ---
 

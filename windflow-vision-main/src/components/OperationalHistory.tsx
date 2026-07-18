@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import {
+  Alert,
   Box,
   Card,
   CardContent,
   Chip,
+  LinearProgress,
   Stack,
   Tab,
   Tabs,
@@ -20,10 +22,12 @@ import {
 } from "@/lib/chartTheme";
 import {
   generateOpsTimeline,
+  useTurbineHistory,
   type OpsPeriod,
   type OpsRow,
   type Turbine,
 } from "@/lib/data";
+import { hasWindopsApi } from "@/lib/windops-api";
 
 const PERIOD_LABELS: Record<OpsPeriod, string> = {
   hourly: "Hourly",
@@ -89,8 +93,13 @@ const cols: GridColDef[] = [
 export function OperationalHistory({ turbine }: { turbine: Turbine }) {
   const [period, setPeriod] = useState<OpsPeriod>("hourly");
   const chartH = useChartHeight({ xs: 180, sm: 220, md: 240 });
+  const liveApi = hasWindopsApi();
+  const { data: historyRows, isLoading, isFetching } = useTurbineHistory(turbine.id, period);
 
-  const rows = useMemo(() => generateOpsTimeline(turbine, period), [turbine, period]);
+  const rows = useMemo((): OpsRow[] => {
+    if (liveApi) return historyRows ?? [];
+    return generateOpsTimeline(turbine, period);
+  }, [liveApi, historyRows, turbine, period]);
 
   // chart wants oldest→newest left-to-right
   const chartData = useMemo(() => [...rows].reverse(), [rows]);
@@ -116,6 +125,8 @@ export function OperationalHistory({ turbine }: { turbine: Turbine }) {
     return { avgPower, onlinePct, maxPower, totalKwhWindow };
   }, [rows]);
 
+  const emptyLive = liveApi && !isLoading && rows.length === 0;
+
   return (
     <Card>
       <CardContent>
@@ -129,7 +140,9 @@ export function OperationalHistory({ turbine }: { turbine: Turbine }) {
               Operational history
             </Typography>
             <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              SCADA-style snapshots over the selected period
+              {liveApi
+                ? "Stored MQTT telemetry from TimescaleDB"
+                : "SCADA-style snapshots over the selected period"}
             </Typography>
           </Box>
           <Tabs
@@ -155,113 +168,125 @@ export function OperationalHistory({ turbine }: { turbine: Turbine }) {
           </Tabs>
         </Stack>
 
-        {/* Summary chips */}
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ flexWrap: "wrap", gap: 1, mb: 2 }}
-          useFlexGap
-        >
-          <SummaryChip label="Avg power" value={`${totals.avgPower.toLocaleString()} kW`} />
-          <SummaryChip label="Peak power" value={`${totals.maxPower.toLocaleString()} kW`} />
-          <SummaryChip label="Uptime" value={`${totals.onlinePct}%`} />
-          <SummaryChip
-            label="Energy in window"
-            value={`${Math.round(totals.totalKwhWindow / 1000).toLocaleString()} MWh`}
-          />
-        </Stack>
+        {liveApi && (isLoading || isFetching) && <LinearProgress sx={{ mb: 2 }} />}
 
-        {/* Charts row */}
-        <Box
-          sx={{
-            display: "grid",
-            gap: 2,
-            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-            mb: 2.5,
-          }}
-        >
-          <Box>
-            <Typography
-              variant="caption"
-              sx={{ color: "text.secondary", display: "block", mb: 0.5 }}
-            >
-              Power output (kW)
-            </Typography>
-            <LineChart
-              height={chartH}
-              series={[
-                {
-                  data: chartData.map((r) => r.power),
-                  color: "#0D9488",
-                  label: "Power",
-                  area: true,
-                  showMark: false,
-                },
-              ]}
-              xAxis={[{ scaleType: "point", data: xLabels }]}
-              margin={{ left: 10, right: 12, top: 14, bottom: 10 }}
-              grid={{ horizontal: true }}
-            />
-          </Box>
-          <Box>
-            <Typography
-              variant="caption"
-              sx={{ color: "text.secondary", display: "block", mb: 0.5 }}
-            >
-              Wind speed (m/s)
-            </Typography>
-            <BarChart
-              height={chartH}
-              series={[
-                {
-                  data: chartData.map((r) => r.wind_spd),
-                  color: "#64748B",
-                  label: "Wind",
-                },
-              ]}
-              xAxis={[{ scaleType: "band", data: xLabels }]}
-              margin={{ left: 10, right: 12, top: 14, bottom: 10 }}
-            />
-          </Box>
-        </Box>
+        {emptyLive && (
+          <Alert severity="info" variant="outlined" sx={{ mb: 2 }}>
+            No telemetry received yet for this turbine. Rows appear here after the gateway publishes
+            to MQTT and the server stores messages in <code>telemetry_events</code>.
+          </Alert>
+        )}
 
-        {/* Table — DataGrid handles horizontal scroll natively */}
-        <Box
-          sx={{
-            width: "100%",
-            // Cap height; DataGrid paginates within this.
-            height: { xs: 520, md: 560 },
-          }}
-        >
-          <DataGrid
-            rows={rows}
-            columns={cols}
-            density="compact"
-            disableRowSelectionOnClick
-            pageSizeOptions={[10, 25, 50]}
-            initialState={{
-              pagination: { paginationModel: { pageSize: 25 } },
-            }}
-            sx={{
-              border: 0,
-              "& .MuiDataGrid-columnHeaders": {
-                background: "transparent",
-                fontWeight: 600,
-              },
-              "& .MuiDataGrid-columnHeader, & .MuiDataGrid-cell": {
-                px: 0.5,
-              },
-              "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
-                outline: "none",
-              },
-              "& .MuiDataGrid-cell[data-field]:not([data-field='status']):not([data-field='date']):not([data-field='time'])":
-                {
-                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-                  fontSize: 12,
-                },
-            }}
-          />
-        </Box>
+        {!emptyLive && (
+          <>
+            {/* Summary chips */}
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ flexWrap: "wrap", gap: 1, mb: 2 }}
+              useFlexGap
+            >
+              <SummaryChip label="Avg power" value={`${totals.avgPower.toLocaleString()} kW`} />
+              <SummaryChip label="Peak power" value={`${totals.maxPower.toLocaleString()} kW`} />
+              <SummaryChip label="Uptime" value={`${totals.onlinePct}%`} />
+              <SummaryChip
+                label="Energy in window"
+                value={`${Math.round(totals.totalKwhWindow / 1000).toLocaleString()} MWh`}
+              />
+            </Stack>
+
+            {/* Charts row */}
+            <Box
+              sx={{
+                display: "grid",
+                gap: 2,
+                gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+                mb: 2.5,
+              }}
+            >
+              <Box>
+                <Typography
+                  variant="caption"
+                  sx={{ color: "text.secondary", display: "block", mb: 0.5 }}
+                >
+                  Power output (kW)
+                </Typography>
+                <LineChart
+                  height={chartH}
+                  series={[
+                    {
+                      data: chartData.map((r) => r.power),
+                      color: CHART_PALETTE.primary,
+                      label: "Power",
+                      area: true,
+                      showMark: false,
+                    },
+                  ]}
+                  xAxis={[{ scaleType: "point", data: xLabels }]}
+                  hideLegend
+                  {...lineChartDefaults("tight")}
+                />
+              </Box>
+              <Box>
+                <Typography
+                  variant="caption"
+                  sx={{ color: "text.secondary", display: "block", mb: 0.5 }}
+                >
+                  Wind speed (m/s)
+                </Typography>
+                <BarChart
+                  height={chartH}
+                  series={[
+                    {
+                      data: chartData.map((r) => r.wind_spd),
+                      color: "#64748B",
+                      label: "Wind",
+                    },
+                  ]}
+                  xAxis={[{ scaleType: "band", data: xLabels }]}
+                  margin={{ left: 10, right: 12, top: 14, bottom: 10 }}
+                />
+              </Box>
+            </Box>
+
+            {/* Table — DataGrid handles horizontal scroll natively */}
+            <Box
+              sx={{
+                width: "100%",
+                height: { xs: 520, md: 560 },
+              }}
+            >
+              <DataGrid
+                rows={rows}
+                columns={cols}
+                density="compact"
+                disableRowSelectionOnClick
+                pageSizeOptions={[10, 25, 50]}
+                initialState={{
+                  pagination: { paginationModel: { pageSize: 25 } },
+                }}
+                sx={{
+                  border: 0,
+                  "& .MuiDataGrid-columnHeaders": {
+                    background: "transparent",
+                    fontWeight: 600,
+                  },
+                  "& .MuiDataGrid-columnHeader, & .MuiDataGrid-cell": {
+                    px: 0.5,
+                  },
+                  "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
+                    outline: "none",
+                  },
+                  "& .MuiDataGrid-cell[data-field]:not([data-field='status']):not([data-field='date']):not([data-field='time'])":
+                    {
+                      fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+                      fontSize: 12,
+                    },
+                }}
+              />
+            </Box>
+          </>
+        )}
       </CardContent>
     </Card>
   );

@@ -2,7 +2,7 @@
 setlocal
 set "PHP=C:\WindOps\tools\php\php.exe"
 set "ROOT=D:\Scada"
-set "PORT=8080"
+set "PORT=5000"
 set "LOG=%~dp0..\logs\scada-dashboard-startup.log"
 
 if not exist "%PHP%" (

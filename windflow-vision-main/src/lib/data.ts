@@ -33,6 +33,14 @@ export type Turbine = {
   model: string;
   installed_at: string;
   imei?: string | null;
+  model_type?: number;
+  raw_status?: string | null;
+  last_seen_at?: string | null;
+  id_number?: string | null;
+  mqtt_username?: string | null;
+  emqx_registered?: boolean;
+  mqtt_connected?: boolean;
+  live_status?: "online" | "offline";
 };
 
 export type Alarm = {
@@ -83,9 +91,13 @@ export const useTurbines = () =>
           const rows = (await windopsApi.turbines()) as any[];
           return rows
             .map((r) =>
-              num(r, ["id", "power_mw", "wind_speed", "capacity_mw", "rpm", "temperature", "lat", "lng"]),
+              num(r, ["id", "power_mw", "wind_speed", "capacity_mw", "rpm", "temperature", "lat", "lng", "model_type"]),
             )
-            .map((t) => ({ ...t, installed_at: t.installed_at?.slice?.(0, 10) ?? t.installed_at }));
+            .map((t) => ({
+              ...t,
+              status: t.live_status ?? t.status,
+              installed_at: t.installed_at?.slice?.(0, 10) ?? t.installed_at,
+            }));
         }
 
         const { data, error } = await supabase
@@ -428,7 +440,7 @@ export type OpsPeriod = "hourly" | "daily" | "weekly" | "monthly";
 
 export type OpsRow = {
   id: string;
-  ts: Date;
+  ts: Date | string;
   date: string;
   time: string;
   grpm: number;
@@ -593,6 +605,52 @@ export function generateOpsTimeline(
   }
 
   return rows.reverse(); // newest first for the table
+}
+
+export function useTurbineHistory(turbineId: number, period: OpsPeriod) {
+  return useQuery({
+    queryKey: ["turbine-history", turbineId, period],
+    queryFn: async (): Promise<OpsRow[]> => {
+      if (!hasWindopsApi()) return [];
+      const result = await windopsApi.turbineHistory(turbineId, period);
+      return (result.rows as OpsRow[]).map((row) => ({
+        ...row,
+        ts: row.ts,
+        status: row.status as Turbine["status"],
+      }));
+    },
+    enabled: hasWindopsApi() && turbineId > 0,
+    refetchInterval: TICK_MS,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useTurbineSeries(turbineId: number, rangeId: RangeId, currentPowerMw: number) {
+  const query = useQuery({
+    queryKey: ["turbine-series", turbineId, rangeId],
+    queryFn: async (): Promise<FleetSeriesPoint[]> => {
+      if (!hasWindopsApi()) return [];
+      const result = await windopsApi.turbineSeries(turbineId, rangeId);
+      return result.points;
+    },
+    enabled: hasWindopsApi() && turbineId > 0,
+    refetchInterval: TICK_MS,
+    placeholderData: keepPreviousData,
+  });
+
+  return useMemo(() => {
+    const points = query.data ?? [];
+    if (points.length === 0) return points;
+    const tailIdx = points.length - 1;
+    const tail = points[tailIdx];
+    const patched = points.slice();
+    patched[tailIdx] = {
+      ...tail,
+      mw: +currentPowerMw.toFixed(3),
+      live: true,
+    };
+    return patched;
+  }, [query.data, currentPowerMw]);
 }
 
 // Generate a smooth power-output time series for the chart (synthetic but realistic).

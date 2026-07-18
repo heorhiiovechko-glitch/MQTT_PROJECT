@@ -6,11 +6,12 @@ Place this `database` folder **alongside** the install packages on the server:
 
 ```
 C:\Versatile_App\
+  commands\           <-- run scripts from here
   database\           <-- this folder
   File_8888\
   File_8881\
   File_5000\
-  INSTALLATION_PROCEDURE.md
+  INSTALLATION_GUIDE.md
 ```
 
 ## Files
@@ -32,8 +33,8 @@ You must separately obtain and import:
 
 ```powershell
 # Import production backup (recommended helper)
-cd C:\Versatile_App\File_8888
-.\Import-VaMaster.ps1 -SqlFile "C:\scada\chennai_va_master 20260617 2024.sql" -RecreateUser -PromptForPassword
+cd C:\Versatile_App\commands
+.\Configure-Database.ps1 -ImportFrom "C:\scada\chennai_va_master 20260617 2024.sql" -RecreateUser -PromptForPassword
 
 # Manual schema patch
 Get-Content ..\database\fix-scada-schema.sql -Raw |
